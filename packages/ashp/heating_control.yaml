@@ -275,7 +275,8 @@ automation:
     id: adjust_wl_offset
     description: ''
     variables:
-      offset: 4
+      up_offset: 4
+      down_offset: 0
     triggers:
       - trigger: state
         entity_id: binary_sensor.upstairs_heating_active
@@ -284,7 +285,7 @@ automation:
     actions:
       - variables:
           new_offset: >
-            {{ offset if is_state('binary_sensor.upstairs_heating_active', 'on') else 0 }}
+            {{ up_offset if is_state('binary_sensor.upstairs_heating_active', 'on') else down_offset }}
       - action: notify.all_devices
         enabled: true
         data:
