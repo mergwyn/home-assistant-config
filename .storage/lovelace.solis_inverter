@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.solis_inverter",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "SolaX Inverter",
+          "path": "solax_inverter",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Controls"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "integration": "solax_modbus",
+                    "entity_category": null
+                  }
+                ],
+                "exclude": [
+                  {
+                    "domain": "sensor"
+                  },
+                  {
+                    "domain": "binary_sensor"
+                  }
+                ]
+              },
+              "show_empty": false
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Sensors"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "integration": "solax_modbus",
+                    "entity_category": null,
+                    "domain": "sensor"
+                  },
+                  {
+                    "integration": "solax_modbus",
+                    "entity_category": null,
+                    "domain": "binary_sensor"
+                  }
+                ]
+              },
+              "show_empty": false
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Configuration"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "integration": "solax_modbus",
+                    "entity_category": "config"
+                  }
+                ]
+              },
+              "show_empty": false
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Diagnostics"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "integration": "solax_modbus",
+                    "entity_category": "diagnostic"
+                  }
+                ]
+              },
+              "show_empty": false
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "logbook",
+                "title": "Activity",
+                "hours_to_show": 24
+              },
+              "filter": {
+                "include": [
+                  {
+                    "integration": "solax_modbus"
+                  }
+                ]
+              },
+              "show_empty": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

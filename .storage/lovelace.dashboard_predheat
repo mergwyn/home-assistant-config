@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_predheat",
+  "data": {
+    "config": {
+      "title": "PredHeat - Downstairs",
+      "views": [
+        {
+          "title": "PredHeat",
+          "path": "predheat",
+          "cards": [
+            {
+              "type": "thermostat",
+              "entity": "climate.downstairs",
+              "name": "Downstairs"
+            },
+            {
+              "type": "entities",
+              "title": "Downstairs & preheat summary",
+              "entities": [
+                {
+                  "entity": "sensor.downstairs_average_temperature",
+                  "name": "Average room temp"
+                },
+                {
+                  "entity": "sensor.downstairs_average_humidity",
+                  "name": "Average humidity"
+                },
+                {
+                  "entity": "sensor.downstairs_target_temperature",
+                  "name": "Target temp"
+                },
+                {
+                  "entity": "number.downstairs_group_offset",
+                  "name": "Group offset"
+                },
+                {
+                  "entity": "sensor.downstairs_vs_outside_temp",
+                  "name": "Vs outside temp"
+                },
+                {
+                  "type": "divider"
+                },
+                {
+                  "entity": "input_number.downstairs_eco",
+                  "name": "Eco preset"
+                },
+                {
+                  "entity": "input_number.downstairs_comfort",
+                  "name": "Comfort preset"
+                },
+                {
+                  "entity": "input_number.downstairs_boost",
+                  "name": "Boost preset"
+                },
+                {
+                  "type": "divider"
+                },
+                {
+                  "entity": "predheat.internal_temp",
+                  "name": "Internal temp (predicted now)"
+                },
+                {
+                  "entity": "predheat.external_temp",
+                  "name": "External temp"
+                },
+                {
+                  "entity": "predheat.target_temp",
+                  "name": "Target temp (predicted)"
+                },
+                {
+                  "entity": "predheat.heat_energy",
+                  "name": "Heat energy"
+                },
+                {
+                  "entity": "predheat.cost_today",
+                  "name": "Cost today (p)"
+                },
+                {
+                  "entity": "predheat.cost_h1",
+                  "name": "Cost next 1h (p)"
+                },
+                {
+                  "entity": "predheat.cost_h8",
+                  "name": "Cost next 8h (p)"
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Temperature",
+                "show_states": true,
+                "colorize_states": true
+              },
+              "graph_span": "48h",
+              "span": {
+                "start": "day",
+                "offset": "+0h"
+              },
+              "now": {
+                "show": true
+              },
+              "yaxis": [
+                {
+                  "min": 0
+                }
+              ],
+              "series": [
+                {
+                  "entity": "predheat.heat_energy",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "Energy actual",
+                  "extend_to": "now",
+                  "color": "red"
+                },
+                {
+                  "entity": "climate.downstairs",
+                  "attribute": "temperature",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "Target temperature",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "predheat.internal_temp",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "Internal Temp Actual",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "predheat.external_temp",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "External Temp Actual",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "predheat.volume_temp",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "Volume temp history",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "predheat.internal_temp",
+                  "stroke_width": 3,
+                  "curve": "smooth",
+                  "name": "Internal Temp Predicted",
+                  "show": {
+                    "in_header": "raw"
+                  },
+                  "data_generator": "let res = []; for (const [key, value] of Object.entries(entity.attributes.results)) { res.push([new Date(key).getTime(), value]); } return res.sort((a, b) => { return a[0] - b[0]  })\n"
+                },
+                {
+                  "entity": "predheat.external_temp",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "External Temp Predicted",
+                  "show": {
+                    "in_header": "raw"
+                  },
+                  "data_generator": "let res = []; for (const [key, value] of Object.entries(entity.attributes.results)) { res.push([new Date(key).getTime(), value]); } return res.sort((a, b) => { return a[0] - b[0]  })\n"
+                },
+                {
+                  "entity": "predheat.target_temp",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "Target Temp Predicted",
+                  "show": {
+                    "in_header": "raw"
+                  },
+                  "data_generator": "let res = []; for (const [key, value] of Object.entries(entity.attributes.results)) { res.push([new Date(key).getTime(), value]); } return res.sort((a, b) => { return a[0] - b[0]  })\n"
+                },
+                {
+                  "entity": "predheat.heat_to_temp",
+                  "stroke_width": 3,
+                  "curve": "stepline",
+                  "type": "area",
+                  "opacity": 0.1,
+                  "name": "Heat to temperature",
+                  "show": {
+                    "in_header": "raw"
+                  },
+                  "data_generator": "let res = []; for (const [key, value] of Object.entries(entity.attributes.results)) { res.push([new Date(key).getTime(), value]); } return res.sort((a, b) => { return a[0] - b[0]  })\n"
+                },
+                {
+                  "entity": "predheat.heat_energy",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "Energy",
+                  "color": "red",
+                  "show": {
+                    "in_header": "raw"
+                  },
+                  "data_generator": "let res = []; for (const [key, value] of Object.entries(entity.attributes.results)) { res.push([new Date(key).getTime(), value]); } return res.sort((a, b) => { return a[0] - b[0]  })\n"
+                },
+                {
+                  "entity": "predheat.volume_temp",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "Volume temp",
+                  "show": {
+                    "in_header": "raw"
+                  },
+                  "data_generator": "let res = []; for (const [key, value] of Object.entries(entity.attributes.results)) { res.push([new Date(key).getTime(), value]); } return res.sort((a, b) => { return a[0] - b[0]  })\n"
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Heating cost (p)",
+                "show_states": true,
+                "colorize_states": true
+              },
+              "graph_span": "72h",
+              "span": {
+                "start": "day",
+                "offset": "+0h"
+              },
+              "now": {
+                "show": true
+              },
+              "series": [
+                {
+                  "entity": "predheat.cost",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "predicted",
+                  "data_generator": "let res = []; for (const [key, value] of Object.entries(entity.attributes.results)) { res.push([new Date(key).getTime(), value]); } return res.sort((a, b) => { return a[0] - b[0]  })\n",
+                  "show": {
+                    "in_header": "raw"
+                  }
+                },
+                {
+                  "entity": "predheat.cost_today",
+                  "stroke_width": 1,
+                  "curve": "smooth",
+                  "name": "actual",
+                  "extend_to": "now",
+                  "data_generator": "let res = []; for (const [key, value] of Object.entries(entity.attributes.results)) { res.push([new Date(key).getTime(), value]); } return res.sort((a, b) => { return a[0] - b[0]  })\n",
+                  "show": {
+                    "in_header": "raw"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Heat Calibration",
+                "show_states": true,
+                "colorize_states": true
+              },
+              "graph_span": "48h",
+              "span": {
+                "start": "hour",
+                "offset": "-24h"
+              },
+              "now": {
+                "show": true
+              },
+              "yaxis": [
+                {
+                  "min": 0,
+                  "max": 40
+                }
+              ],
+              "series": [
+                {
+                  "entity": "predheat.internal_temp_h1",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "h1",
+                  "offset": "-1h"
+                },
+                {
+                  "entity": "predheat.internal_temp_h2",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "h2",
+                  "offset": "-1h"
+                },
+                {
+                  "entity": "predheat.internal_temp_h8",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "h8",
+                  "offset": "-8h"
+                },
+                {
+                  "entity": "predheat.heat_energy",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "energy"
+                },
+                {
+                  "entity": "predheat.heat_energy_h1",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "energy_h1",
+                  "offset": "-1h"
+                },
+                {
+                  "entity": "predheat.heat_energy_h2",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "energy_h2",
+                  "offset": "-2h"
+                },
+                {
+                  "entity": "predheat.heat_energy_h8",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "energy_h8",
+                  "offset": "-8h"
+                },
+                {
+                  "entity": "predheat.volume_temp",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "volume temp"
+                },
+                {
+                  "entity": "climate.downstairs",
+                  "attribute": "temperature",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "Target temperature",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "sensor.downstairs_average_temperature",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "Average room temp",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "predheat.internal_temp",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "Internal Temp Actual",
+                  "extend_to": "now"
+                },
+                {
+                  "entity": "predheat.external_temp",
+                  "stroke_width": 1,
+                  "curve": "stepline",
+                  "name": "External Temp Actual",
+                  "extend_to": "now"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

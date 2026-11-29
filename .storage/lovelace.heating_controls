@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.heating_controls",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "Home",
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading_style": "title"
+                },
+                {
+                  "type": "custom:auto-entities",
+                  "card": {
+                    "type": "entities"
+                  },
+                  "sort": {
+                    "method": "domain",
+                    "ignore_case": true
+                  },
+                  "filter": {
+                    "include": [
+                      {
+                        "options": {},
+                        "label": "heating_controls"
+                      }
+                    ],
+                    "exclude": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_luba",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "Home",
+          "cards": [
+            {
+              "type": "logbook",
+              "target": {
+                "entity_id": [],
+                "device_id": "3c624d91cfe1a4d129335d63b2ec4b8b"
+              },
+              "title": "Activity"
+            },
+            {
+              "type": "entities",
+              "entities": [
+                {
+                  "entity": "switch.luba_amfd74ph_blades_on_off",
+                  "name": "Blades on/off"
+                },
+                {
+                  "entity": "button.luba_amfd74ph_cancel_current_task",
+                  "name": "Cancel current task"
+                },
+                {
+                  "entity": "button.luba_amfd74ph_emergency_nudge_back",
+                  "name": "Emergency nudge back"
+                },
+                {
+                  "entity": "button.luba_amfd74ph_emergency_nudge_forward",
+                  "name": "Emergency nudge forward"
+                },
+                {
+                  "entity": "button.luba_amfd74ph_emergency_nudge_left",
+                  "name": "Emergency nudge left"
+                },
+                {
+                  "entity": "button.luba_amfd74ph_emergency_nudge_right",
+                  "name": "Emergency nudge right"
+                },
+                {
+                  "entity": "button.stirling_moss_relocate_charging_station",
+                  "name": "Relocate charging station"
+                },
+                {
+                  "entity": "lawn_mower.luba_amfd74ph"
+                },
+                {
+                  "entity": "button.luba_amfd74ph_undock",
+                  "name": "Undock"
+                }
+              ],
+              "title": "Controls"
+            },
+            {
+              "type": "entities",
+              "entities": [
+                {
+                  "entity": "number.luba_amfd74ph_blade_height",
+                  "name": "Blade height"
+                },
+                {
+                  "entity": "number.stirling_moss_blade_height_inches",
+                  "name": "Blade height (inches)"
+                },
+                {
+                  "entity": "number.luba_amfd74ph_crossing_angle",
+                  "name": "Crossing angle"
+                },
+                {
+                  "entity": "number.luba_amfd74ph_cutting_path_angle",
+                  "name": "Cutting path angle"
+                },
+                {
+                  "entity": "select.luba_amfd74ph_cutting_path_angle_mode",
+                  "name": "Cutting path angle mode"
+                },
+                {
+                  "entity": "select.luba_amfd74ph_cutting_path_mode",
+                  "name": "Cutting Path Mode"
+                },
+                {
+                  "entity": "update.stirling_moss_firmware",
+                  "name": "Firmware"
+                },
+                {
+                  "entity": "select.luba_amfd74ph_mow_order",
+                  "name": "Mow Order"
+                },
+                {
+                  "entity": "select.luba_amfd74ph_no_go_zone_mowing_laps",
+                  "name": "No-go Zone Mowing Laps"
+                },
+                {
+                  "entity": "select.luba_amfd74ph_obstacle_avoidance_mode",
+                  "name": "Obstacle avoidance mode"
+                },
+                {
+                  "entity": "number.luba_amfd74ph_path_spacing",
+                  "name": "Path spacing"
+                },
+                {
+                  "entity": "select.luba_amfd74ph_perimeter_mowing_laps",
+                  "name": "Perimeter Mowing Laps"
+                },
+                {
+                  "entity": "switch.luba_amfd74ph_rain_detection_on_off",
+                  "name": "Rain detection (during mow) On/Off"
+                },
+                {
+                  "entity": "switch.stirling_moss_rain_detection_mower_on_off",
+                  "name": "Rain detection (Mower) On/Off"
+                },
+                {
+                  "entity": "switch.luba_amfd74ph_side_led_on_off",
+                  "name": "Side LED on/off"
+                },
+                {
+                  "entity": "button.stirling_moss_start_camera_on_mower",
+                  "name": "Start camera on mower"
+                },
+                {
+                  "entity": "number.luba_amfd74ph_start_progress",
+                  "name": "Start progress"
+                },
+                {
+                  "entity": "button.luba_amfd74ph_sync_maps",
+                  "name": "Sync maps"
+                },
+                {
+                  "entity": "button.luba_amfd74ph_sync_rtk_and_dock",
+                  "name": "Sync RTK and dock"
+                },
+                {
+                  "entity": "button.stirling_moss_synchronize_schedules",
+                  "name": "Synchronize schedules"
+                },
+                {
+                  "entity": "select.stirling_moss_traversal_mode",
+                  "name": "Traversal Mode"
+                },
+                {
+                  "entity": "switch.luba_amfd74ph_turn_updates_on_off",
+                  "name": "Turn Updates On/Off"
+                },
+                {
+                  "entity": "select.stirling_moss_turnaround_mode",
+                  "name": "Turnaround Mode"
+                },
+                {
+                  "entity": "number.luba_amfd74ph_working_speed",
+                  "name": "Working speed"
+                }
+              ],
+              "title": "Configuration"
+            },
+            {
+              "type": "entities",
+              "entities": [
+                {
+                  "entity": "sensor.luba_amfd74ph_activity_mode",
+                  "name": "Activity mode"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_area",
+                  "name": "Area"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_battery",
+                  "name": "Battery"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_blade_height",
+                  "name": "Blade height"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_ble_rssi",
+                  "name": "BLE RSSI"
+                },
+                {
+                  "entity": "binary_sensor.luba_amfd74ph_charging",
+                  "name": "Charging"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_connection",
+                  "name": "Connection"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_device_position_type",
+                  "name": "Device position type"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_elapsed_time",
+                  "name": "Elapsed time"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_l1_satellites_co_viewing",
+                  "name": "L1 Satellites (Co-Viewing)"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_l2_satellites_co_viewing",
+                  "name": "L2 Satellites (Co-Viewing)"
+                },
+                {
+                  "entity": "sensor.stirling_moss_last_error",
+                  "name": "Last error"
+                },
+                {
+                  "entity": "sensor.stirling_moss_last_error_code",
+                  "name": "Last error code"
+                },
+                {
+                  "entity": "sensor.stirling_moss_last_error_time",
+                  "name": "Last error time"
+                },
+                {
+                  "entity": "sensor.stirling_moss_rtk_latitude",
+                  "name": "Latitude"
+                },
+                {
+                  "entity": "sensor.stirling_moss_rtk_longitude",
+                  "name": "Longitude"
+                },
+                {
+                  "entity": "device_tracker.luba_amfd74ph_luba_amfd74ph",
+                  "name": "Luba-AMFD74PH"
+                },
+                {
+                  "entity": "sensor.stirling_moss_mobile_rssi",
+                  "name": "Mobile RSSI"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_mowing_speed",
+                  "name": "Mowing speed"
+                },
+                {
+                  "entity": "sensor.stirling_moss_non_work_hours",
+                  "name": "Non-work hours"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_progress",
+                  "name": "Progress"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_rtk_position",
+                  "name": "RTK position"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_satellites_robot",
+                  "name": "Satellites (Robot)"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_time_left",
+                  "name": "Time left"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_total_time",
+                  "name": "Total time"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_wifi_rssi",
+                  "name": "Wi-Fi RSSI"
+                },
+                {
+                  "entity": "sensor.luba_amfd74ph_work_area_hash",
+                  "name": "Work area"
+                }
+              ],
+              "title": "Diagnostic"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

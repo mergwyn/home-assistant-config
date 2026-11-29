@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_schedules",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "Home",
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading_style": "title"
+                },
+                {
+                  "include": [
+                    "light",
+                    "switch",
+                    "script",
+                    "climate",
+                    "automation.cheap_rate_hot_water_boost"
+                  ],
+                  "exclude": [],
+                  "discover_existing": false,
+                  "title": false,
+                  "show_header_toggle": false,
+                  "time_step": 15,
+                  "default_editor": "single",
+                  "display_options": {
+                    "primary_info": "{entity}: {action}",
+                    "secondary_info": [
+                      "relative-time",
+                      "additional-tasks"
+                    ],
+                    "icon": "action"
+                  },
+                  "sort_by": [
+                    "relative-time",
+                    "state"
+                  ],
+                  "customize": {
+                    "binary_sensor.holiday_mode": {
+                      "states": [
+                        "on",
+                        "off"
+                      ]
+                    },
+                    "script.set_climate": {
+                      "name": "Climates",
+                      "icon": "mdi:thermostat-auto",
+                      "actions": [
+                        {
+                          "service": "script.set_climate",
+                          "service_data": {
+                            "climate": "landing_thermostat",
+                            "temperature": "{{ states('input_number.landing_thermostat_boost') | float }}"
+                          },
+                          "name": "Upstairs Boost Mode"
+                        },
+                        {
+                          "service": "script.set_climate",
+                          "service_data": {
+                            "climate": "landing_thermostat",
+                            "temperature": "{{ states('input_number.landing_thermostat_comfort') | float }}"
+                          },
+                          "name": "Upstairs Comfort Mode"
+                        },
+                        {
+                          "service": "script.set_climate",
+                          "service_data": {
+                            "climate": "landing_thermostat",
+                            "temperature": "{{ states('input_number.landing_thermostat_eco') | float }}"
+                          },
+                          "name": "Upstairs Eco Mode"
+                        },
+                        {
+                          "service": "script.set_climate",
+                          "service_data": {
+                            "climate": "downstairs",
+                            "temperature": "{{ states('input_number.downstairs_boost') | float }}"
+                          },
+                          "name": "Downstairs Boost Mode"
+                        },
+                        {
+                          "service": "script.set_climate",
+                          "service_data": {
+                            "climate": "downstairs",
+                            "temperature": "{{ states('input_number.downstairs_comfort') | float }}"
+                          },
+                          "name": "Downstairs Comfort Mode"
+                        },
+                        {
+                          "service": "script.set_climate",
+                          "service_data": {
+                            "climate": "downstairs",
+                            "temperature": "{{ states('input_number.downstairs_eco') | float }}"
+                          },
+                          "name": "Downstairs Eco Mode"
+                        }
+                      ]
+                    }
+                  },
+                  "tags": [],
+                  "exclude_tags": [],
+                  "type": "custom:scheduler-card"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

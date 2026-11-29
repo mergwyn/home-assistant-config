@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace_dashboards",
+  "data": {
+    "items": [
+      {
+        "id": "dashboard_octopus",
+        "show_in_sidebar": true,
+        "title": "Octopus",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "dashboard-octopus",
+        "icon": "mdi:meter-electric"
+      },
+      {
+        "id": "id_3",
+        "show_in_sidebar": true,
+        "icon": "mdi:car-electric",
+        "title": "ID.3",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "id-3"
+      },
+      {
+        "id": "dashboard_solax",
+        "show_in_sidebar": true,
+        "title": "Power",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "dashboard-solax",
+        "icon": "mdi:transmission-tower"
+      },
+      {
+        "id": "map",
+        "icon": "mdi:map",
+        "title": "Map",
+        "url_path": "map",
+        "mode": "storage",
+        "require_admin": false,
+        "show_in_sidebar": true
+      },
+      {
+        "id": "predbat_custom_plan",
+        "show_in_sidebar": true,
+        "title": "PredBat plan",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "predbat-custom-plan",
+        "icon": "mdi:calendar-sync"
+      },
+      {
+        "id": "dashboard_luba",
+        "show_in_sidebar": false,
+        "icon": "mdi:robot-mower-outline",
+        "title": "Lawnmower ",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "dashboard-luba"
+      },
+      {
+        "id": "predator_control_card",
+        "show_in_sidebar": true,
+        "title": "PredBat control card",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "predator-control-card",
+        "icon": "mdi:home-lightning-bolt-outline"
+      },
+      {
+        "id": "dashboard_gauges",
+        "show_in_sidebar": true,
+        "icon": "mdi:gauge",
+        "title": "Temperatures",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "dashboard-gauges"
+      },
+      {
+        "id": "rievaulx_house",
+        "show_in_sidebar": true,
+        "icon": "mdi:home-assistant",
+        "title": "Rievaulx House",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "rievaulx-house"
+      },
+      {
+        "id": "dashboard_schedules",
+        "show_in_sidebar": true,
+        "icon": "mdi:timetable",
+        "title": "Schedules",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "dashboard-schedules"
+      },
+      {
+        "id": "new_dashboard",
+        "show_in_sidebar": true,
+        "title": "Heating",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "new-dashboard",
+        "icon": "mdi:heat-pump"
+      },
+      {
+        "id": "solis_inverter",
+        "show_in_sidebar": true,
+        "title": "Solis Inverter",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "solis-inverter",
+        "icon": "mdi:solar-power"
+      },
+      {
+        "id": "heating_controls",
+        "show_in_sidebar": true,
+        "icon": "mdi:heat-wave",
+        "title": "Heating controls ",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "heating-controls"
+      },
+      {
+        "id": "roof_stats",
+        "show_in_sidebar": true,
+        "icon": "mdi:home-roof",
+        "title": "Roof",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "roof-stats"
+      },
+      {
+        "id": "ashp_cooling",
+        "show_in_sidebar": true,
+        "title": "ASHP Cooling",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "ashp-cooling",
+        "icon": "mdi:snowflake-thermometer"
+      },
+      {
+        "id": "dashboard_predheat",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "title": "PredHeat",
+        "url_path": "dashboard-predheat",
+        "mode": "storage",
+        "icon": "mdi:heat-wave"
+      },
+      {
+        "id": "dashboard_test",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "title": "ASHP Heating",
+        "url_path": "dashboard-test",
+        "mode": "storage",
+        "icon": "mdi:home-thermometer"
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.id_3",
+  "data": {
+    "config": {
+      "title": "Home",
+      "views": [
+        {
+          "path": "default_view",
+          "title": "Home",
+          "cards": [
+            {
+              "type": "picture",
+              "image": {
+                "media_content_id": "https://demo.home-assistant.io/stub_config/t-shirt-promo.png"
+              },
+              "image_entity": "image.my_volkswagen_image"
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "device": "80fc6a8ffb0ee49baadccc3615155fd0"
+                  }
+                ],
+                "exclude": []
+              }
+            },
+            {
+              "type": "custom:multiple-logbook-card",
+              "desc": true,
+              "entities": [
+                {
+                  "entity": "sensor.myenergi_zappi_24876502_status"
+                },
+                {
+                  "entity": "sensor.myenergi_zappi_24876502_plug_status"
+                },
+                {
+                  "entity": "select.myenergi_zappi_24876502_charge_mode"
+                },
+                {
+                  "entity": "sensor.id_3_charging_state"
+                }
+              ],
+              "title": "Charging logbook entries",
+              "hours_to_show": 48
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Charger"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "entity_id": "*octopus_energy_*_intelligent_*"
+                  }
+                ],
+                "exclude": []
+              }
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Zappi"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "device": "aa6bc65a79469914908d8112506036e5"
+                  }
+                ],
+                "exclude": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,627 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.new_dashboard",
+  "data": {
+    "config": {
+      "title": "Home",
+      "views": [
+        {
+          "path": "default_view",
+          "title": "Home",
+          "cards": [
+            {
+              "type": "custom:compact-power-card",
+              "threshold_mode": "calculations",
+              "height_factor": 1.2,
+              "entities": {
+                "pv": {
+                  "entity": "sensor.solax_pv_total_power",
+                  "color": "var(--energy-solar-color)",
+                  "threshold": 1,
+                  "decimal_places": 1,
+                  "labels": [
+                    {
+                      "entity": "sensor.solax_power_generation_today",
+                      "unit": "kWh",
+                      "color": "#ffb300"
+                    },
+                    {
+                      "entity": "sensor.m5atom_dev_outdoor_temperature",
+                      "icon": "mdi:thermometer",
+                      "unit": "C"
+                    }
+                  ]
+                },
+                "grid": {
+                  "entity": "sensor.solax_meter_active_power",
+                  "invert_state_values": false,
+                  "threshold": 1,
+                  "labels": [
+                    {
+                      "entity": "sensor.grid_voltage",
+                      "icon": "mdi:lightning-bolt"
+                    }
+                  ]
+                },
+                "home": {
+                  "entity": "sensor.solax_house_load",
+                  "decimal_places": 1
+                },
+                "battery": {
+                  "entity": "sensor.battery_power",
+                  "invert_state_values": false,
+                  "threshold": 1,
+                  "labels": [
+                    {
+                      "entity": "sensor.solax_battery_soc",
+                      "unit": "%"
+                    }
+                  ]
+                },
+                "sources": {
+                  "subtract_from_home": true,
+                  "list": [
+                    {
+                      "entity": "sensor.myenergi_hub_24876502_power_charging",
+                      "icon": "mdi:car-electric",
+                      "threshold": 0
+                    },
+                    {
+                      "entity": "sensor.ashp_clamp_power",
+                      "icon": "mdi:heat-pump-outline",
+                      "threshold": 0
+                    },
+                    {
+                      "entity": "sensor.north_external_socket_power",
+                      "icon": "mdi:waterfall",
+                      "threshold": 0
+                    },
+                    {
+                      "entity": "sensor.outside_temperature",
+                      "threshold": -10,
+                      "icon": "mdi:thermometer"
+                    }
+                  ]
+                },
+                "devices": [
+                  {
+                    "entity": "sensor.myenergi_hub_24876502_power_charging",
+                    "icon": "mdi:car-electric"
+                  },
+                  {
+                    "entity": "sensor.ashp_clamp_power",
+                    "icon": "mdi:heat-pump"
+                  },
+                  {
+                    "entity": "sensor.north_external_socket_power",
+                    "icon": "mdi:waterfall"
+                  }
+                ]
+              },
+              "subtract_devices_from_home": true,
+              "enable_device_power_lines": true,
+              "power_unit": "kW",
+              "disable_home_gradient": false
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "glance",
+                "show_icon": false,
+                "state_color": true
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {
+                      "name": "Out"
+                    },
+                    "entity_id": "sensor.m5atom_dev_flow_temp_out"
+                  },
+                  {
+                    "options": {
+                      "name": "Return"
+                    },
+                    "entity_id": "sensor.m5atom_dev_flow_temp_return"
+                  },
+                  {
+                    "options": {
+                      "name": "WL Target"
+                    },
+                    "entity_id": "sensor.m5atom_dev_flow_temp_wl_target"
+                  },
+                  {
+                    "options": {
+                      "name": "Bedroom"
+                    },
+                    "entity_id": "sensor.main_bedroom_temperature"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.*external*_temperature"
+                  },
+                  {
+                    "options": {
+                      "name": "Rack"
+                    },
+                    "entity_id": "sensor.solar_battery_rack_temperature"
+                  },
+                  {
+                    "options": {
+                      "name": "Outside"
+                    },
+                    "entity_id": "sensor.m5atom_dev_outdoor_temperature"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "options": {},
+                    "hidden_by": "user"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.*id3*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.*samsung*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.*samsung*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.*solax*"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "grid",
+                "square": false,
+                "columns": 2
+              },
+              "card_param": "cards",
+              "filter": {
+                "include": [
+                  {
+                    "options": {
+                      "type": "tile"
+                    },
+                    "domain": "climate",
+                    "sort": {
+                      "method": "name"
+                    }
+                  },
+                  {
+                    "entity_id": "binary_sensor.m5atom_dev_compressor_status",
+                    "options": {
+                      "type": "tile",
+                      "name": "Compressor"
+                    }
+                  },
+                  {
+                    "entity_id": "binary_sensor.m5atom_dev_thermo_status",
+                    "options": {
+                      "type": "tile",
+                      "name": "Thermo"
+                    }
+                  },
+                  {
+                    "entity_id": "number.m5atom_dev_water_law_offset",
+                    "options": {
+                      "type": "tile",
+                      "name": "WL Offset"
+                    }
+                  },
+                  {
+                    "entity_id": "select.heating_ashp_external_thermostat_application_cooling",
+                    "options": {
+                      "type": "tile",
+                      "name": "Room App"
+                    }
+                  },
+                  {
+                    "entity_id": "select.m5atom_dev_external_thermostat_application_wl1",
+                    "options": {
+                      "type": "tile",
+                      "name": "Ext WL1"
+                    }
+                  },
+                  {
+                    "entity_id": "select.m5atom_dev_external_thermostat_application_wl2",
+                    "options": {
+                      "type": "tile",
+                      "name": "Ext WL2"
+                    }
+                  },
+                  {
+                    "entity_id": "number.m5atom_dev_dhw_max_temperature",
+                    "options": {
+                      "type": "tile",
+                      "name": "DHW Max"
+                    }
+                  },
+                  {
+                    "entity_id": "number.m5atom_dev_dhw_min_temperature",
+                    "options": {
+                      "type": "tile",
+                      "name": "DHW Min"
+                    }
+                  },
+                  {
+                    "entity_id": "number.m5atom_dev_water_law_outdoor_temp_high",
+                    "options": {
+                      "type": "tile",
+                      "name": "WL Out High"
+                    }
+                  },
+                  {
+                    "entity_id": "number.m5atom_dev_water_law_outdoor_temp_low",
+                    "options": {
+                      "type": "tile",
+                      "name": "WL Out Low"
+                    }
+                  },
+                  {
+                    "entity_id": "number.m5atom_dev_water_law_wl2_flow_temp_high",
+                    "options": {
+                      "type": "tile",
+                      "name": "WL Flow High"
+                    }
+                  },
+                  {
+                    "entity_id": "number.m5atom_dev_water_law_wl2_flow_temp_low",
+                    "options": {
+                      "type": "tile",
+                      "name": "WL Flow Low"
+                    }
+                  }
+                ],
+                "exclude": [
+                  {
+                    "options": {},
+                    "hidden_by": "user"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities"
+              },
+              "sort": {
+                "method": "friendly_name",
+                "attribute": "friendly_name"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "entity_id": "sensor.(m5atom|cop|ashp)_*"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "options": {},
+                    "state": "unknown"
+                  },
+                  {
+                    "options": {},
+                    "state": "unsupported"
+                  },
+                  {
+                    "options": {},
+                    "hidden_by": "user"
+                  },
+                  {
+                    "entity_id": "sensor.samsung_ashp*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.ashp_clamp_voltage"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.ashp_clamp_current"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.ashp_clamp_produced_energy"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.ashp_clamp_power"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:layout-card",
+              "layout_type": "masonry",
+              "layout": {},
+              "cards": [
+                {
+                  "type": "custom:apexcharts-card",
+                  "header": {
+                    "show": true,
+                    "title": "Performance 1h",
+                    "show_states": true,
+                    "colorize_states": true
+                  },
+                  "graph_span": "1h",
+                  "apex_config": {
+                    "legend": {
+                      "show": false
+                    }
+                  },
+                  "yaxis": [
+                    {
+                      "id": "temps",
+                      "min": "~0"
+                    },
+                    {
+                      "id": "W",
+                      "min": "~0",
+                      "max": "~50",
+                      "opposite": true
+                    },
+                    {
+                      "id": "cop",
+                      "max": 8,
+                      "min": 0
+                    },
+                    {
+                      "id": "binary",
+                      "max": 1,
+                      "show": false
+                    }
+                  ],
+                  "series": [
+                    {
+                      "entity": "sensor.old_heating_samsung_ashp_flow_temp",
+                      "stroke_width": 2,
+                      "curve": "smooth",
+                      "name": "Flow",
+                      "yaxis_id": "temps"
+                    },
+                    {
+                      "entity": "sensor.old_heating_samsung_ashp_flow_temp_return",
+                      "stroke_width": 2,
+                      "curve": "smooth",
+                      "name": "Return",
+                      "yaxis_id": "temps"
+                    },
+                    {
+                      "entity": "sensor.old_heating_samsung_ashp_water_law_flow_temp",
+                      "stroke_width": 2,
+                      "stroke_dash": 2,
+                      "curve": "smooth",
+                      "name": "Target",
+                      "yaxis_id": "temps",
+                      "show": {
+                        "legend_value": false
+                      }
+                    },
+                    {
+                      "entity": "sensor.old_heating_samsung_ashp_heat_pump_outdoor_temperature",
+                      "stroke_width": 2,
+                      "curve": "smooth",
+                      "name": "Outside",
+                      "yaxis_id": "temps"
+                    },
+                    {
+                      "entity": "sensor.ashp_power_consumed_last_minute_clamp",
+                      "stroke_width": 2,
+                      "curve": "stepline",
+                      "opacity": 0.2,
+                      "type": "area",
+                      "name": "Electric",
+                      "yaxis_id": "W"
+                    },
+                    {
+                      "entity": "sensor.old_heating_samsung_ashp_heat_pump_heat_generated_last_min",
+                      "stroke_width": 2,
+                      "type": "area",
+                      "curve": "stepline",
+                      "name": "Heat",
+                      "opacity": 0.2,
+                      "yaxis_id": "W"
+                    },
+                    {
+                      "entity": "sensor.old_heating_samsung_ashp_dhw_status",
+                      "name": "DWH",
+                      "opacity": 0.2,
+                      "stroke_width": 0,
+                      "type": "area",
+                      "color": "purple",
+                      "curve": "stepline",
+                      "yaxis_id": "binary",
+                      "show": {
+                        "legend_value": false,
+                        "in_header": false
+                      }
+                    },
+                    {
+                      "entity": "sensor.old_heating_samsung_ashp_zone_heating_status",
+                      "name": "Zone",
+                      "opacity": 0.2,
+                      "color": "orange",
+                      "stroke_width": 0,
+                      "type": "area",
+                      "curve": "stepline",
+                      "yaxis_id": "binary",
+                      "show": {
+                        "legend_value": false,
+                        "in_header": false
+                      }
+                    },
+                    {
+                      "entity": "sensor.cop_last_min",
+                      "stroke_width": 2,
+                      "curve": "stepline",
+                      "name": "Instant COP",
+                      "yaxis_id": "cop"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "custom:apexcharts-card",
+              "header": {
+                "show": true,
+                "title": "Performance 6h",
+                "show_states": false,
+                "colorize_states": true
+              },
+              "graph_span": "6h",
+              "apex_config": {
+                "legend": {
+                  "show": false
+                }
+              },
+              "yaxis": [
+                {
+                  "id": "temps",
+                  "min": "~0"
+                },
+                {
+                  "id": "W",
+                  "min": "~0",
+                  "max": "~50",
+                  "opposite": true
+                },
+                {
+                  "id": "cop",
+                  "max": 8,
+                  "min": 0
+                },
+                {
+                  "id": "binary",
+                  "max": 1,
+                  "show": false
+                }
+              ],
+              "series": [
+                {
+                  "entity": "sensor.old_heating_samsung_ashp_flow_temp",
+                  "stroke_width": 2,
+                  "curve": "smooth",
+                  "name": "Flow",
+                  "yaxis_id": "temps"
+                },
+                {
+                  "entity": "sensor.old_heating_samsung_ashp_flow_temp_return",
+                  "stroke_width": 2,
+                  "curve": "smooth",
+                  "name": "Return",
+                  "yaxis_id": "temps"
+                },
+                {
+                  "entity": "sensor.old_heating_samsung_ashp_water_law_flow_temp",
+                  "stroke_width": 2,
+                  "stroke_dash": 2,
+                  "curve": "smooth",
+                  "name": "Target",
+                  "yaxis_id": "temps",
+                  "show": {
+                    "legend_value": false,
+                    "in_header": false
+                  }
+                },
+                {
+                  "entity": "sensor.old_heating_samsung_ashp_heat_pump_outdoor_temperature",
+                  "stroke_width": 2,
+                  "curve": "smooth",
+                  "name": "Outside",
+                  "yaxis_id": "temps"
+                },
+                {
+                  "entity": "sensor.main_bedroom_temperature",
+                  "stroke_width": 2,
+                  "curve": "smooth",
+                  "name": "Room",
+                  "yaxis_id": "temps",
+                  "show": {
+                    "legend_value": false
+                  }
+                },
+                {
+                  "entity": "sensor.ashp_power_consumed_last_minute_clamp",
+                  "stroke_width": 2,
+                  "curve": "stepline",
+                  "opacity": 0.2,
+                  "type": "area",
+                  "name": "Electric",
+                  "yaxis_id": "W"
+                },
+                {
+                  "entity": "sensor.old_heating_samsung_ashp_heat_pump_heat_generated_last_min",
+                  "stroke_width": 2,
+                  "type": "area",
+                  "curve": "stepline",
+                  "name": "Heat",
+                  "opacity": 0.2,
+                  "yaxis_id": "W"
+                },
+                {
+                  "entity": "sensor.old_heating_samsung_ashp_dhw_status",
+                  "name": "DWH",
+                  "opacity": 0.2,
+                  "stroke_width": 0,
+                  "type": "area",
+                  "color": "purple",
+                  "curve": "stepline",
+                  "yaxis_id": "binary",
+                  "show": {
+                    "legend_value": false,
+                    "in_header": false
+                  }
+                },
+                {
+                  "entity": "sensor.old_heating_samsung_ashp_zone_heating_status",
+                  "name": "Zone",
+                  "opacity": 0.2,
+                  "color": "orange",
+                  "stroke_width": 0,
+                  "type": "area",
+                  "curve": "stepline",
+                  "yaxis_id": "binary",
+                  "show": {
+                    "legend_value": false,
+                    "in_header": false
+                  }
+                },
+                {
+                  "entity": "sensor.cop_last_min",
+                  "stroke_width": 2,
+                  "curve": "stepline",
+                  "name": "Instant COP",
+                  "yaxis_id": "cop"
+                }
+              ]
+            },
+            {
+              "title": "History",
+              "type": "history-graph",
+              "hours_to_show": 9,
+              "entities": [
+                "climate.office_thermostat",
+                "climate.living_room_thermostat",
+                "climate.hall_thermostat",
+                "climate.family_room_thermostat",
+                "climate.landing_thermostat"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

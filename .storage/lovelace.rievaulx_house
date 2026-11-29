@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.rievaulx_house",
+  "data": {
+    "config": {
+      "strategy": {
+        "type": "home",
+        "favorite_entities": [
+          "sensor.octopus_energy_electricity_22l3527084_1580001758865_current_rate",
+          "sensor.next_bin_summary"
+        ]
+      }
+    }
+  }
+}

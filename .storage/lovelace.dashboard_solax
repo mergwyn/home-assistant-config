@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_solax",
+  "data": {
+    "config": {
+      "title": "Home",
+      "views": [
+        {
+          "path": "default_view",
+          "title": "Home",
+          "type": "sections",
+          "max_columns": 2,
+          "sections": [
+            {
+              "type": "grid",
+              "column_span": 2,
+              "cards": [
+                {
+                  "type": "energy-date-selection",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "custom:power-flow-card-plus",
+                  "entities": {
+                    "battery": {
+                      "entity": {
+                        "consumption": "sensor.solax_battery_output_energy",
+                        "production": "sensor.solax_battery_input_energy"
+                      },
+                      "state_of_charge": "sensor.solax_battery_soc"
+                    },
+                    "grid": {
+                      "entity": "sensor.solax_meter_active_power",
+                      "invert_state": true
+                    },
+                    "solar": {
+                      "entity": "sensor.solax_pv_total_power",
+                      "display_zero_state": true,
+                      "secondary_info": {
+                        "unit_of_measurement": "°C",
+                        "icon": "",
+                        "entity": "sensor.outside_temperature",
+                        "accept_negative": true
+                      }
+                    },
+                    "home": {
+                      "entity": "sensor.solax_house_load",
+                      "override_state": true,
+                      "secondary_info": {},
+                      "subtract_individual": true
+                    },
+                    "individual": [
+                      {
+                        "entity": "sensor.myenergi_hub_24876502_power_charging",
+                        "secondary_info": {
+                          "entity": "sensor.my_id3_battery_level",
+                          "unit_of_measurement": "%"
+                        },
+                        "name": "Car",
+                        "icon": "mdi:ev-plug-type2",
+                        "show_direction": true,
+                        "use_metadata": false,
+                        "inverted_animation": false,
+                        "display_zero": true
+                      },
+                      {
+                        "entity": "sensor.north_external_socket_power",
+                        "name": "Pond",
+                        "icon": "mdi:waterfall",
+                        "secondary_info": {},
+                        "display_zero": true
+                      },
+                      {
+                        "entity": "sensor.ashp_clamp_power",
+                        "secondary_info": {
+                          "unit_of_measurement": "°C",
+                          "decimals": 1,
+                          "entity": "sensor.m5atom_dev_outdoor_temperature",
+                          "icon": "",
+                          "display_zero": true,
+                          "accept_negative": true,
+                          "unit_white_space": true
+                        },
+                        "icon": "mdi:heat-pump-outline",
+                        "name": "ASHP",
+                        "display_zero_state": true,
+                        "display_zero": true
+                      },
+                      {
+                        "entity": "sensor.servers_power",
+                        "name": "Servers",
+                        "icon": "mdi:server"
+                      }
+                    ]
+                  },
+                  "clickable_entities": true,
+                  "display_zero_lines": {
+                    "mode": "show",
+                    "transparency": 50,
+                    "grey_color": [
+                      189,
+                      189,
+                      189
+                    ]
+                  },
+                  "use_new_flow_rate_model": false,
+                  "min_flow_rate": 0.75,
+                  "max_flow_rate": 6,
+                  "max_expected_power": 2000,
+                  "min_expected_power": 0.01,
+                  "transparency_zero_lines": 0,
+                  "dashboard_link": "/energy",
+                  "kilo_threshold": 1000,
+                  "base_decimals": 1,
+                  "kilo_decimals": 2
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "custom:energy-flow-card-plus",
+                  "entities": {
+                    "battery": {
+                      "entity": {
+                        "consumption": "sensor.solax_battery_discharge_today",
+                        "production": "sensor.solax_battery_charge_today"
+                      },
+                      "invert_state": false
+                    },
+                    "grid": {
+                      "entity": {
+                        "consumption": "sensor.solax_grid_import_today",
+                        "production": "sensor.solax_grid_export_today"
+                      },
+                      "invert_state": true
+                    },
+                    "solar": {
+                      "entity": "sensor.solax_power_generation_today",
+                      "display_zero_state": true
+                    },
+                    "home": {
+                      "entity": "sensor.solax_house_load_today",
+                      "subtract_individual": true
+                    },
+                    "individual": [
+                      {
+                        "entity": "sensor.ashp_clamp_daily_energy_consumed",
+                        "name": "ASHP",
+                        "icon": "mdi:heat-pump-outline",
+                        "display_zero": true
+                      },
+                      {
+                        "entity": "sensor.myenergi_zappi_24876502_energy_used_today",
+                        "name": "Car",
+                        "display_zero": true
+                      },
+                      {
+                        "entity": "sensor.server_cupboard_servers_server_daily_power",
+                        "name": "Servers",
+                        "icon": "mdi:server",
+                        "display_zero": true
+                      }
+                    ]
+                  },
+                  "clickable_entities": true,
+                  "display_zero_lines": true,
+                  "use_new_flow_rate_model": false,
+                  "energy_date_selection": true,
+                  "wh_decimals": 1,
+                  "kwh_decimals": 1,
+                  "min_flow_rate": 1,
+                  "max_flow_rate": 6,
+                  "max_expected_energy": 2000,
+                  "min_expected_energy": 10,
+                  "wh_kwh_threshold": 1000,
+                  "dashboard_link": "/energy"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

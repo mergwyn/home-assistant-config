@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.roof_stats",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "Home",
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Kitchen roof",
+                  "heading_style": "title"
+                },
+                {
+                  "type": "custom:apexcharts-card",
+                  "experimental": {
+                    "color_threshold": true
+                  },
+                  "graph_span": "7d",
+                  "span": {
+                    "end": "day"
+                  },
+                  "header": {
+                    "show": true,
+                    "title": "Roof Moisture & Weather"
+                  },
+                  "apex_config": {
+                    "plotOptions": {
+                      "bar": {
+                        "columnWidth": 45
+                      }
+                    },
+                    "annotations": {
+                      "yaxis": [
+                        {
+                          "y": 90,
+                          "yAxisIndex": 1,
+                          "borderColor": "#FF5252",
+                          "strokeDashArray": 4,
+                          "label": {
+                            "text": "DANGER ZONE (90%)",
+                            "position": "left",
+                            "textAnchor": "start",
+                            "style": {
+                              "color": "#fff",
+                              "background": "#FF5252"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "yaxis": [
+                      {
+                        "seriesName": "Daily Rain",
+                        "opposite": true,
+                        "title": {
+                          "text": "Rain (mm)"
+                        },
+                        "min": 0,
+                        "max": 40,
+                        "labels": {
+                          "formatter": "EVAL:function (val) { return val.toFixed(0); }\n"
+                        }
+                      },
+                      {
+                        "seriesName": "Wall Moisture %",
+                        "title": {
+                          "text": "Moisture / Speed"
+                        },
+                        "min": 0,
+                        "max": 100,
+                        "labels": {
+                          "formatter": "EVAL:function (val) { return val.toFixed(0); }\n"
+                        }
+                      }
+                    ]
+                  },
+                  "series": [
+                    {
+                      "entity": "sensor.open_meteo_day_total_precipitation",
+                      "name": "Daily Rain",
+                      "type": "column",
+                      "group_by": {
+                        "func": "max",
+                        "duration": "1d"
+                      },
+                      "show": {
+                        "datalabels": true
+                      },
+                      "color_threshold": [
+                        {
+                          "value": 0,
+                          "color": "#90CAF9"
+                        },
+                        {
+                          "value": 10,
+                          "color": "#0D47A1"
+                        }
+                      ]
+                    },
+                    {
+                      "entity": "sensor.kitchen_roof_soil_moisture",
+                      "name": "Wall Moisture %",
+                      "type": "line",
+                      "stroke_width": 2,
+                      "group_by": {
+                        "func": "avg",
+                        "duration": "1h"
+                      }
+                    },
+                    {
+                      "entity": "sensor.wall_moisture_delta",
+                      "name": "Moisture Delta %",
+                      "type": "line",
+                      "stroke_width": 2,
+                      "group_by": {
+                        "func": "avg",
+                        "duration": "1h"
+                      }
+                    },
+                    {
+                      "entity": "sensor.open_meteo_wind_speed_mph",
+                      "name": "Wind Speed",
+                      "type": "line",
+                      "stroke_width": 2,
+                      "group_by": {
+                        "func": "avg",
+                        "duration": "1h"
+                      },
+                      "color_threshold": [
+                        {
+                          "value": 0,
+                          "color": "#4CAF50"
+                        },
+                        {
+                          "value": 30,
+                          "color": "#F44336"
+                        }
+                      ]
+                    },
+                    {
+                      "entity": "sensor.open_meteo_wind_direction",
+                      "name": "Wind Dir",
+                      "type": "line",
+                      "show": {
+                        "in_chart": false
+                      },
+                      "group_by": {
+                        "func": "avg",
+                        "duration": "1h"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "entities",
+                  "entities": [
+                    {
+                      "entity": "sensor.kitchen_roof_soil_moisture"
+                    },
+                    {
+                      "entity": "sensor.hall_external_humidity"
+                    },
+                    {
+                      "entity": "sensor.kitchen_roof_external_humidity"
+                    },
+                    {
+                      "entity": "sensor.main_roof_humidity"
+                    },
+                    {
+                      "entity": "sensor.wall_moisture_delta"
+                    },
+                    {
+                      "entity": "sensor.kitchen_roof_humidity_stats"
+                    },
+                    {
+                      "entity": "sensor.kitchen_roof_absolute_humidity"
+                    },
+                    {
+                      "entity": "sensor.kitchen_wall_drying_trend"
+                    },
+                    {
+                      "entity": "sensor.kitchen_roof_humidity_change_rate"
+                    },
+                    {
+                      "entity": "sensor.open_meteo_day_total_precipitation"
+                    },
+                    {
+                      "entity": "sensor.kitchen_wall_drying_trend"
+                    },
+                    {
+                      "entity": "sensor.open_meteo_wind_direction"
+                    },
+                    {
+                      "entity": "sensor.open_meteo_wind_gust_mph"
+                    },
+                    {
+                      "entity": "sensor.open_meteo_wind_speed_mph"
+                    },
+                    {
+                      "entity": "sensor.met_office_sandhutton_humidity"
+                    },
+                    {
+                      "entity": "sensor.met_office_sandhutton_wind_gust"
+                    },
+                    {
+                      "entity": "sensor.met_office_sandhutton_wind_speed"
+                    },
+                    {
+                      "entity": "sensor.met_office_sandhutton_wind_direction"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "History"
+                },
+                {
+                  "type": "history-graph",
+                  "entities": [
+                    {
+                      "entity": "sensor.wall_moisture_delta"
+                    },
+                    {
+                      "entity": "sensor.kitchen_roof_soil_moisture"
+                    },
+                    {
+                      "entity": "sensor.hall_external_humidity"
+                    },
+                    {
+                      "entity": "sensor.met_office_sandhutton_humidity"
+                    },
+                    {
+                      "entity": "sensor.kitchen_roof_external_humidity"
+                    },
+                    {
+                      "entity": "sensor.main_roof_humidity"
+                    }
+                  ],
+                  "title": "History",
+                  "hours_to_show": 720
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

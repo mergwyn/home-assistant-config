@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_octopus",
+  "data": {
+    "config": {
+      "title": "Home",
+      "views": [
+        {
+          "path": "default_view",
+          "title": "Home",
+          "icon": "mdi:flash-triangle",
+          "badges": [],
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Octopus Import"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "entity_id": "*octopus_energy_electricity_22l3527084_1580001758865*"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "options": {},
+                    "state": "Unknown"
+                  },
+                  {
+                    "options": {},
+                    "state": "Unavailable"
+                  },
+                  {
+                    "options": {},
+                    "domain": "event"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Octopus Export"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "entity_id": "*octopus_energy_electricity_22l3527084_1574300421366*"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "options": {},
+                    "state": "Unknown"
+                  },
+                  {
+                    "options": {},
+                    "domain": "event"
+                  }
+                ]
+              }
+            },
+            {
+              "title": "Energy distribution today",
+              "type": "energy-distribution",
+              "link_dashboard": true
+            },
+            {
+              "type": "custom:octopus-energy-rates-card",
+              "currentEntity": "event.octopus_energy_electricity_22l3527084_1580001758865_current_day_rates",
+              "futureEntity": "event.octopus_energy_electricity_22l3527084_1580001758865_next_day_rates",
+              "hour12": false,
+              "showday": false,
+              "showpast": false,
+              "cols": 3,
+              "title": "Octopus Import",
+              "unitstr": "p",
+              "lowlimit": 15,
+              "mediumlimit": 20,
+              "highlimit": 30,
+              "roundUnits": 2,
+              "cheapest": true,
+              "multiplier": 100
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Sensor"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "entity_id": "binary_sensor.*octop*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "sensor.*octoplus*"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "options": {},
+                    "name": "*Off Peak*"
+                  },
+                  {
+                    "options": {},
+                    "name": "*Intelligent*"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

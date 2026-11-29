@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_gauges",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "Home",
+          "type": "custom:masonry-layout",
+          "layout": {
+            "max_cols": 2
+          },
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "sort": {
+                "method": "name",
+                "numeric": false,
+                "reverse": false
+              },
+              "card": {
+                "type": "grid",
+                "columns": 2,
+                "square": false
+              },
+              "card_param": "cards",
+              "filter": {
+                "include": [
+                  {
+                    "options": {
+                      "type": "tile"
+                    },
+                    "domain": "climate"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "options": {},
+                    "hidden_by": "user"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "*samsung*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "*solax*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "*my_id3*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "*wvwzzze1xsp047128*"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "custom:auto-entities",
+              "sort": {
+                "method": "name",
+                "numeric": false,
+                "reverse": false
+              },
+              "card": {
+                "type": "grid",
+                "columns": 2,
+                "square": false
+              },
+              "card_param": "cards",
+              "filter": {
+                "include": [
+                  {
+                    "or": [
+                      {
+                        "entity_id": "*temperature",
+                        "domain": "sensor"
+                      },
+                      {
+                        "entity_id": "*_temp_*",
+                        "domain": "sensor"
+                      }
+                    ],
+                    "options": {
+                      "type": "tile"
+                    }
+                  }
+                ],
+                "exclude": [
+                  {
+                    "hidden_by": "user"
+                  },
+                  {
+                    "options": {},
+                    "area": "old_heating"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "*solax*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "*my_id3*"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "*wvwzzze1xsp047128*"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "history-graph",
+              "entities": [
+                {
+                  "entity": "sensor.family_room_external_temperature"
+                },
+                {
+                  "entity": "sensor.living_room_external_temperature"
+                },
+                {
+                  "entity": "sensor.office_external_temperature"
+                },
+                {
+                  "entity": "sensor.hall_external_temperature"
+                },
+                {
+                  "entity": "sensor.main_bedroom_temperature"
+                },
+                {
+                  "entity": "sensor.met_office_sandhutton_temperature"
+                }
+              ],
+              "title": "Room temperatures",
+              "hours_to_show": 12
+            },
+            {
+              "title": "Calibration History",
+              "type": "history-graph",
+              "hours_to_show": 1,
+              "entities": [
+                "number.office_thermostat_local_temperature_calibration",
+                "number.hall_thermostat_local_temperature_calibration",
+                "number.living_room_thermostat_local_temperature_calibration",
+                "number.landing_thermostat_local_temperature_calibration",
+                "number.family_room_thermostat_local_temperature_calibration"
+              ]
+            },
+            {
+              "title": "History",
+              "type": "history-graph",
+              "hours_to_show": 24,
+              "entities": [
+                "sensor.roof_thermometer_1_temperature",
+                "sensor.outside_temperature"
+              ]
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities"
+              },
+              "sort": {
+                "method": "name",
+                "numeric": false,
+                "reverse": false
+              },
+              "filter": {
+                "include": [
+                  {
+                    "entity_id": "*flow_temp*",
+                    "domain": "sensor",
+                    "options": {}
+                  },
+                  {
+                    "entity_id": "*temperature",
+                    "domain": "sensor",
+                    "options": {}
+                  }
+                ],
+                "exclude": [
+                  {
+                    "hidden_by": "user"
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "*emoncms*"
+                  },
+                  {
+                    "options": {},
+                    "device": "1ffd8c5095ffb99feab671c21ca71966"
+                  },
+                  {
+                    "options": {},
+                    "area": "old_heating"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

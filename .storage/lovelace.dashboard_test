@@ -1,0 +1,628 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_test",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "Heating dashboard",
+          "type": "sections",
+          "icon": "mdi:heat-pump-outline",
+          "max_columns": 3,
+          "sections": [
+            {
+              "type": "grid",
+              "column_span": 3,
+              "cards": [
+                {
+                  "type": "custom:heatpump-flow-card",
+                  "hc_type": "underfloor",
+                  "timeline": true,
+                  "timeline_marks": true,
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": "auto"
+                  },
+                  "entities": {
+                    "compressor": "binary_sensor.m5atom_dev_compressor_status",
+                    "valve": "sensor.heating_ashp_hot_water_status",
+                    "flow": "sensor.m5atom_dev_flow_temp_out",
+                    "return": "sensor.m5atom_dev_flow_temp_return",
+                    "volume": "sensor.m5atom_dev_flow_rate_sensor",
+                    "outdoor": "sensor.samsung_ashp_heat_pump_outdoor_temperature",
+                    "dhw_target": "climate.m5atom_dev_hot_water",
+                    "hc_flow": "sensor.m5atom_dev_flow_temp_out",
+                    "energy_today": "sensor.ashp_daily_energy_consumed_clamp",
+                    "energy_total": "sensor.ashp_total_energy_consumed_adjusted",
+                    "heat_total": "sensor.m5atom_dev_total_produced_energy",
+                    "room": "climate.downstairs",
+                    "hc_pump": "sensor.ashp_ufh_circuits_calling",
+                    "room_target": "climate.downstairs",
+                    "dew_point": "sensor.thermal_comfort_dew_point",
+                    "dhw_mode": "climate.m5atom_dev_hot_water",
+                    "hc_setpoint": "climate.downstairs",
+                    "hc2_flow": "sensor.m5atom_dev_flow_temp_out",
+                    "hc2_return": "sensor.m5atom_dev_flow_temp_return",
+                    "hc2_room": "sensor.main_bedroom_temperature",
+                    "hc2_room_target": "climate.landing_thermostat",
+                    "grid": "sensor.solax_meter_active_power",
+                    "battery": "sensor.solax_battery_power_signed",
+                    "pv": "sensor.solax_pv_total_power",
+                    "hc2_setpoint": "climate.landing_thermostat",
+                    "power": "sensor.ashp_power_consumed_last_minute_clamp",
+                    "heat": "sensor.m5atom_dev_last_minute_heat_generated",
+                    "dhw_top": "climate.m5atom_dev_hot_water",
+                    "cop_heating_today": "sensor.ashp_cop_daily_heating",
+                    "cop_dhw_today": "sensor.ashp_cop_daily_dhw",
+                    "hc2_pump": "sensor.ashp_rad_circuits_calling",
+                    "defrost": "binary_sensor.heating_ashp_defrost_status"
+                  },
+                  "source_type": "air",
+                  "power_sources": "auto",
+                  "hc_count": 2,
+                  "hc_name": "Underfloor",
+                  "hc2_type": "radiator",
+                  "hc2_name": "Upstairs",
+                  "flow_rate_unit": "l/min",
+                  "layout": "wide",
+                  "device": "aac6565882a314a6010ef613f52539b2",
+                  "errors": [
+                    "sensor.m5atom_dev_error_code"
+                  ],
+                  "hc_flow_label": false,
+                  "preset": "samsung",
+                  "tiles": [
+                    "cop_heating",
+                    "cop_dhw",
+                    "cop_live",
+                    "spread",
+                    "energy:today",
+                    "volume",
+                    {
+                      "entity": "sensor.m5atom_dev_flow_temp_wl_target",
+                      "name": "WL target"
+                    }
+                  ],
+                  "valve_map": {
+                    "1.0": "heating"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 3,
+              "cards": [
+                {
+                  "type": "custom:auto-entities",
+                  "card": {
+                    "type": "entities",
+                    "title": "Climates"
+                  },
+                  "filter": {
+                    "include": [
+                      {
+                        "options": {},
+                        "domain": "climate",
+                        "label": "heating_controls"
+                      }
+                    ],
+                    "exclude": [
+                      {
+                        "options": {},
+                        "device": "67d1b4868dc0f31f94f8e36e0938dbee"
+                      }
+                    ]
+                  },
+                  "show_empty": false
+                },
+                {
+                  "type": "markdown",
+                  "title": "⚡ All Active Target Timeframes",
+                  "content": "{%- set sensors = states.binary_sensor\n    | selectattr('entity_id', 'search', '^binary_sensor\\\\.target_timeframes')\n    | list -%}\n{%- for s in sensors %}\n### {{ s.name | replace('Target Timeframes - ', '') }}\n{%- set ns = namespace(w=[]) -%}\n{%- for slot in (s.attributes.target_times | default([], true)) | sort(attribute='start') -%}\n  {%- set a = as_local(as_datetime(slot.start)) -%}\n  {%- set b = as_local(as_datetime(slot.end)) -%}\n  {%- if b > now() -%}\n    {%- if ns.w and ns.w[-1].end == a -%}\n      {%- set ns.w = ns.w[:-1] + [{'start': ns.w[-1].start, 'end': b}] -%}\n    {%- else -%}\n      {%- set ns.w = ns.w + [{'start': a, 'end': b}] -%}\n    {%- endif -%}\n  {%- endif -%}\n{%- endfor %}\n{% for w in ns.w -%}\n- {{ 'Today' if w.start.date() == now().date()\n      else 'Tomorrow' if w.start.date() == (now() + timedelta(days=1)).date()\n      else w.start.strftime('%a') }}\n  {{ w.start.strftime('%H:%M') }}–{{ w.end.strftime('%H:%M') }}\n  {{- ' ▶ now' if w.start <= now() < w.end else '' }}\n{% else -%}\n*No upcoming slots.*\n{% endfor %}\n{% endfor -%}\n"
+                },
+                {
+                  "type": "custom:auto-entities",
+                  "card": {
+                    "type": "logbook",
+                    "title": "Activity",
+                    "hours_to_show": 24
+                  },
+                  "filter": {
+                    "include": [
+                      {
+                        "options": {},
+                        "area": "heating_test"
+                      }
+                    ],
+                    "exclude": [
+                      {
+                        "entity_id": "automation.thermostat_calibration"
+                      },
+                      {
+                        "entity_id": "automation.new_automation"
+                      },
+                      {
+                        "entity_id": "script.calibrate_thermostat_from_external_sensor"
+                      },
+                      {
+                        "entity_id": "sensor.*COP*"
+                      },
+                      {
+                        "entity_id": "sensor.*cop*"
+                      }
+                    ]
+                  },
+                  "show_empty": false
+                }
+              ]
+            }
+          ],
+          "cards": []
+        },
+        {
+          "title": "Data",
+          "path": "data",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Configuration"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {
+                      "type": "simple-entity"
+                    },
+                    "area": "heating_test",
+                    "entity_category": "config"
+                  },
+                  {
+                    "options": {},
+                    "area": "heating_test",
+                    "domain": "switch"
+                  },
+                  {
+                    "options": {},
+                    "area": "heating_test",
+                    "domain": "timer"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "hidden_by": "user"
+                  },
+                  {
+                    "options": {},
+                    "domain": "update"
+                  }
+                ]
+              },
+              "show_empty": false,
+              "sort": {
+                "method": "name",
+                "ignore_case": true
+              }
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Sensors"
+              },
+              "sort": {
+                "method": "name",
+                "ignore_case": true
+              },
+              "filter": {
+                "include": [
+                  {
+                    "or": [
+                      {
+                        "area": "Heating",
+                        "entity_category": null,
+                        "domain": "sensor"
+                      },
+                      {
+                        "area": "Heating",
+                        "entity_category": null,
+                        "domain": "number"
+                      },
+                      {
+                        "area": "Heating",
+                        "entity_category": null,
+                        "domain": "binary_sensor"
+                      },
+                      {
+                        "entity_id": "*ashp_cop*"
+                      }
+                    ],
+                    "options": {
+                      "type": "simple-entity"
+                    }
+                  }
+                ],
+                "exclude": [
+                  {
+                    "hidden_by": "user"
+                  },
+                  {
+                    "options": {},
+                    "device": ""
+                  },
+                  {
+                    "options": {},
+                    "entity_id": "old_heating*"
+                  },
+                  {
+                    "options": {},
+                    "device": "980f01e2055f20063cf12fc3cb8aee67"
+                  }
+                ]
+              },
+              "show_empty": false
+            },
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Controls"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "label": "heating_controls"
+                  }
+                ],
+                "exclude": [
+                  {
+                    "hidden_by": "user"
+                  }
+                ]
+              },
+              "sort": {
+                "method": "domain",
+                "ignore_case": true
+              }
+            }
+          ],
+          "type": "masonry",
+          "icon": "mdi:counter"
+        },
+        {
+          "type": "sections",
+          "max_columns": 4,
+          "title": "Graphs",
+          "path": "graphs",
+          "icon": "mdi:chart-line",
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "custom:layout-card",
+                  "layout_type": "masonry",
+                  "layout": {},
+                  "cards": [
+                    {
+                      "type": "custom:apexcharts-card",
+                      "header": {
+                        "show": true,
+                        "title": "Performance 1h",
+                        "show_states": true,
+                        "colorize_states": true
+                      },
+                      "graph_span": "1h",
+                      "apex_config": {
+                        "legend": {
+                          "show": false
+                        }
+                      },
+                      "yaxis": [
+                        {
+                          "id": "temps",
+                          "min": "~0"
+                        },
+                        {
+                          "id": "W",
+                          "min": "~0",
+                          "max": "~50",
+                          "opposite": true
+                        },
+                        {
+                          "id": "cop",
+                          "max": 8,
+                          "min": 0
+                        },
+                        {
+                          "id": "binary",
+                          "max": 1,
+                          "show": false
+                        }
+                      ],
+                      "series": [
+                        {
+                          "entity": "sensor.m5atom_dev_flow_temp_out",
+                          "stroke_width": 2,
+                          "curve": "smooth",
+                          "name": "Flow",
+                          "yaxis_id": "temps"
+                        },
+                        {
+                          "entity": "sensor.m5atom_dev_flow_temp_return",
+                          "stroke_width": 2,
+                          "curve": "smooth",
+                          "name": "Return",
+                          "yaxis_id": "temps"
+                        },
+                        {
+                          "entity": "sensor.m5atom_dev_flow_temp_wl_target",
+                          "stroke_width": 2,
+                          "stroke_dash": 2,
+                          "curve": "smooth",
+                          "name": "Target",
+                          "yaxis_id": "temps",
+                          "show": {
+                            "legend_value": false
+                          }
+                        },
+                        {
+                          "entity": "sensor.m5atom_dev_outdoor_temperature",
+                          "stroke_width": 2,
+                          "curve": "smooth",
+                          "name": "Outside",
+                          "yaxis_id": "temps"
+                        },
+                        {
+                          "entity": "sensor.ashp_power_consumed_last_minute_clamp",
+                          "stroke_width": 2,
+                          "curve": "stepline",
+                          "opacity": 0.2,
+                          "type": "area",
+                          "name": "Electric",
+                          "yaxis_id": "W"
+                        },
+                        {
+                          "entity": "sensor.m5atom_dev_last_minute_heat_generated",
+                          "stroke_width": 2,
+                          "type": "area",
+                          "curve": "stepline",
+                          "name": "Heat",
+                          "opacity": 0.2,
+                          "yaxis_id": "W"
+                        },
+                        {
+                          "entity": "sensor.heating_ashp_hot_water_status",
+                          "name": "DWH",
+                          "opacity": 0.2,
+                          "stroke_width": 0,
+                          "type": "area",
+                          "color": "purple",
+                          "curve": "stepline",
+                          "yaxis_id": "binary",
+                          "show": {
+                            "legend_value": false,
+                            "in_header": false
+                          }
+                        },
+                        {
+                          "entity": "sensor.m5atom_dev_zone_heating_status",
+                          "name": "Zone",
+                          "opacity": 0.2,
+                          "color": "orange",
+                          "stroke_width": 0,
+                          "type": "area",
+                          "curve": "stepline",
+                          "yaxis_id": "binary",
+                          "show": {
+                            "legend_value": false,
+                            "in_header": false
+                          }
+                        },
+                        {
+                          "entity": "sensor.cop_last_min",
+                          "stroke_width": 2,
+                          "curve": "stepline",
+                          "name": "Instant COP",
+                          "yaxis_id": "cop"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:apexcharts-card",
+                  "header": {
+                    "show": true,
+                    "title": "Performance 6h",
+                    "show_states": false,
+                    "colorize_states": true
+                  },
+                  "graph_span": "6h",
+                  "apex_config": {
+                    "legend": {
+                      "show": false
+                    }
+                  },
+                  "yaxis": [
+                    {
+                      "id": "temps",
+                      "min": "~0"
+                    },
+                    {
+                      "id": "W",
+                      "min": "~0",
+                      "max": "~50",
+                      "opposite": true
+                    },
+                    {
+                      "id": "cop",
+                      "max": 8,
+                      "min": 0
+                    },
+                    {
+                      "id": "binary",
+                      "max": 1,
+                      "show": false
+                    }
+                  ],
+                  "series": [
+                    {
+                      "entity": "sensor.m5atom_dev_flow_temp_out",
+                      "stroke_width": 2,
+                      "curve": "smooth",
+                      "name": "Flow",
+                      "yaxis_id": "temps"
+                    },
+                    {
+                      "entity": "sensor.m5atom_dev_flow_temp_return",
+                      "stroke_width": 2,
+                      "curve": "smooth",
+                      "name": "Return",
+                      "yaxis_id": "temps"
+                    },
+                    {
+                      "entity": "sensor.m5atom_dev_flow_temp_wl_target",
+                      "stroke_width": 2,
+                      "stroke_dash": 2,
+                      "curve": "smooth",
+                      "name": "Target",
+                      "yaxis_id": "temps",
+                      "show": {
+                        "legend_value": false
+                      }
+                    },
+                    {
+                      "entity": "sensor.m5atom_dev_outdoor_temperature",
+                      "stroke_width": 2,
+                      "curve": "smooth",
+                      "name": "Outside",
+                      "yaxis_id": "temps"
+                    },
+                    {
+                      "entity": "sensor.ashp_power_consumed_last_minute_clamp",
+                      "stroke_width": 2,
+                      "curve": "stepline",
+                      "opacity": 0.2,
+                      "type": "area",
+                      "name": "Electric",
+                      "yaxis_id": "W"
+                    },
+                    {
+                      "entity": "sensor.m5atom_dev_last_minute_heat_generated",
+                      "stroke_width": 2,
+                      "type": "area",
+                      "curve": "stepline",
+                      "name": "Heat",
+                      "opacity": 0.2,
+                      "yaxis_id": "W"
+                    },
+                    {
+                      "entity": "sensor.heating_ashp_hot_water_status",
+                      "name": "DWH",
+                      "opacity": 0.2,
+                      "stroke_width": 0,
+                      "type": "area",
+                      "color": "purple",
+                      "curve": "stepline",
+                      "yaxis_id": "binary",
+                      "show": {
+                        "legend_value": false,
+                        "in_header": false
+                      }
+                    },
+                    {
+                      "entity": "sensor.m5atom_dev_zone_heating_status",
+                      "name": "Zone",
+                      "opacity": 0.2,
+                      "color": "orange",
+                      "stroke_width": 0,
+                      "type": "area",
+                      "curve": "stepline",
+                      "yaxis_id": "binary",
+                      "show": {
+                        "legend_value": false,
+                        "in_header": false
+                      }
+                    },
+                    {
+                      "entity": "sensor.cop_last_min",
+                      "stroke_width": 2,
+                      "curve": "stepline",
+                      "name": "Instant COP",
+                      "yaxis_id": "cop"
+                    }
+                  ]
+                },
+                {
+                  "title": "History",
+                  "type": "history-graph",
+                  "hours_to_show": 9,
+                  "entities": [
+                    "climate.office_thermostat",
+                    "climate.living_room_thermostat",
+                    "climate.hall_thermostat",
+                    "climate.family_room_thermostat",
+                    "climate.landing_thermostat"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "EmonCMS",
+          "path": "emoncms",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "EmonCMS sensors"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "entity_id": "*emoncms*"
+                  }
+                ],
+                "exclude": []
+              }
+            }
+          ]
+        },
+        {
+          "title": "Predheat",
+          "path": "predheat",
+          "cards": [
+            {
+              "type": "custom:auto-entities",
+              "card": {
+                "type": "entities",
+                "title": "Predheat"
+              },
+              "filter": {
+                "include": [
+                  {
+                    "options": {},
+                    "entity_id": "predheat*"
+                  }
+                ],
+                "exclude": []
+              },
+              "sort": {
+                "method": "name",
+                "ignore_case": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

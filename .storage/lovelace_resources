@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace_resources",
+  "data": {
+    "items": [
+      {
+        "id": "81c96cb346b345e2adc0713bea31780f",
+        "url": "/hacsfiles/lovelace-layout-card/layout-card.js?hacstag=156434866247",
+        "type": "module"
+      },
+      {
+        "id": "5d49826f27484f0385405467a2804276",
+        "url": "/hacsfiles/stack-in-card/stack-in-card.js?hacstag=248954055020",
+        "type": "module"
+      },
+      {
+        "id": "1b57463a319c4fd184f15755b6b631f1",
+        "url": "/hacsfiles/history-explorer-card/history-explorer-card.js?hacstag=4403747941047",
+        "type": "module"
+      },
+      {
+        "id": "43c1ea13134643cc875c0ec861d2ad20",
+        "url": "/hacsfiles/power-flow-card-plus/power-flow-card-plus.js?hacstag=618081815061",
+        "type": "module"
+      },
+      {
+        "id": "34f4dbaad61148a7b1ca50dc11f1ab50",
+        "url": "/hacsfiles/energy-flow-card-plus/energy-flow-card-plus.js?hacstag=638230244051",
+        "type": "module"
+      },
+      {
+        "id": "1d5b15f142834fd38effc65f89591e3c",
+        "url": "/hacsfiles/charger-card/charger-card.js?hacstag=308752409027",
+        "type": "module"
+      },
+      {
+        "id": "b1037f8931fc4204bc724180f34c3920",
+        "url": "/hacsfiles/lovelace-collapsable-cards/collapsable-cards.js?hacstag=364978303070",
+        "type": "module"
+      },
+      {
+        "id": "a3b558466dab428ab391e0b805dc6984",
+        "url": "/hacsfiles/lovelace-auto-entities/auto-entities.js?hacstag=1677445841161",
+        "type": "module"
+      },
+      {
+        "id": "6a69d128676648609734fd3b399a619a",
+        "url": "/hacsfiles/Home-Assistant-Lovelace-HTML-Jinja2-Template-card/html-template-card.js?hacstag=205261230102",
+        "type": "module"
+      },
+      {
+        "id": "39d712e511a74ee9b9413028d98558b9",
+        "url": "/hacsfiles/apexcharts-card/apexcharts-card.js?hacstag=331701152223",
+        "type": "module"
+      },
+      {
+        "id": "83f4dc84302e4017b79829478a90d361",
+        "url": "/hacsfiles/lovelace-template-entity-row/template-entity-row.js?hacstag=231674882141",
+        "type": "module"
+      },
+      {
+        "id": "12f1a54a301c4c2b8e64b7304a8f9333",
+        "url": "/hacsfiles/lovelace-card-mod/card-mod.js?hacstag=190927524421",
+        "type": "module"
+      },
+      {
+        "id": "463167530a704d6ca9c3241c61f56e82",
+        "url": "/hacsfiles/octopus-energy-rates-card/octopus-energy-rates-card.js?hacstag=596085141090",
+        "type": "module"
+      },
+      {
+        "id": "4b026544d7de4ab3ad7cd4d567a892b1",
+        "url": "/hacsfiles/logbook-card/logbook-card.js?hacstag=216008446256",
+        "type": "module"
+      },
+      {
+        "id": "8ec0487afd154903b66ed7f650c19b52",
+        "url": "/hacsfiles/PredBat-Table-Card/predbat-table-card.js?hacstag=7639838202002",
+        "type": "module"
+      },
+      {
+        "id": "1075d178a2a34aba8c88242bbf0636a7",
+        "url": "/hacsfiles/homed-zigbee-networkmap/homed-zigbee-networkmap.js?hacstag=761188804014",
+        "type": "module"
+      },
+      {
+        "id": "8ed9bf6cdca244c09349727dc32cfa70",
+        "url": "/hacsfiles/lovelace-fold-entity-row/fold-entity-row.js?hacstag=150781994232",
+        "type": "module"
+      },
+      {
+        "id": "284663e009de4f909b663deb7c82fd0c",
+        "url": "/hacsfiles/mini-graph-card/mini-graph-card-bundle.js?hacstag=1512800620130",
+        "type": "module"
+      },
+      {
+        "id": "0f1cd5e0cca24a6399349dad6db813db",
+        "url": "/hacsfiles/scheduler-card/scheduler-card.js?hacstag=2862701574020",
+        "type": "module"
+      },
+      {
+        "id": "5e6300f5e65e4c3abfecc398e6060282",
+        "url": "/hacsfiles/solar-bar-card/solar-bar-card.js?hacstag=1067072299310",
+        "type": "module"
+      },
+      {
+        "id": "9a70951621c4445bb77b5ce36ffbc9bd",
+        "url": "/hacsfiles/lovelace-plotly-graph-card/plotly-graph-card.js?hacstag=413812496402",
+        "type": "module"
+      },
+      {
+        "id": "fd5499affc3d451097e2f59ad6757b02",
+        "url": "/hacsfiles/energy-sankey/energy-sankey.js?hacstag=875798863104",
+        "type": "module"
+      },
+      {
+        "id": "5ab0a848bb794e308338e57d4b761779",
+        "url": "/hacsfiles/lovelace-multiple-entity-row/multiple-entity-row.js?hacstag=1789210374131",
+        "type": "module"
+      },
+      {
+        "id": "f4e7aeba9221463188e69d08a9fdb333",
+        "url": "/hacsfiles/Compact-Power-Card/compact-power-card.js?hacstag=11137608321341",
+        "type": "module"
+      },
+      {
+        "id": "fa9903bfff3a45e5860e7d3fd2407d40",
+        "url": "/hacsfiles/Predbat-Card/predbat-card.js?hacstag=1421826386049",
+        "type": "module"
+      },
+      {
+        "id": "3583c90f42ab4919815a6ae442817f5f",
+        "url": "/hacsfiles/heatpump-hydraulic-card/heatpump-hydraulic-card.js?hacstag=14255832570200",
+        "type": "module"
+      }
+    ]
+  }
+}

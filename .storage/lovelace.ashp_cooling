@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.ashp_cooling",
+  "data": {
+    "config": {
+      "title": "ASHP Underfloor Cooling",
+      "views": [
+        {
+          "title": "Cooling Management",
+          "path": "ashp_cooling",
+          "cards": [
+            {
+              "type": "grid",
+              "columns": 2,
+              "square": false,
+              "cards": [
+                {
+                  "type": "thermostat",
+                  "name": "Samsung ASHP Zone heating",
+                  "entity": "climate.heating_ashp_samsung_heat_pump"
+                },
+                {
+                  "type": "thermostat",
+                  "entity": "climate.downstairs",
+                  "name": "Downstairs UFH"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Automation Controls & Helpers",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.cooling_season_enabled",
+                  "name": "Master Cooling Season"
+                },
+                {
+                  "entity": "input_boolean.thermostat_schedule_override",
+                  "name": "Heating Schedule Override"
+                },
+                {
+                  "entity": "binary_sensor.ashp_cooling_allowed_today",
+                  "name": "Automation Allowed Today",
+                  "secondary_info": "last-changed"
+                },
+                {
+                  "entity": "weather.met_office_sandhutton"
+                },
+                {
+                  "entity": "sensor.thermal_comfort_dew_point"
+                },
+                {
+                  "entity": "select.m5atom_dev_external_thermostat_application_wl1"
+                },
+                {
+                  "entity": "select.m5atom_dev_external_thermostat_application_wl2"
+                },
+                {
+                  "entity": "select.heating_ashp_external_thermostat_application_cooling"
+                }
+              ]
+            },
+            {
+              "type": "entities",
+              "title": "Threshold Tuning",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_number.cooling_min_indoor_temp",
+                  "name": "Min Indoor Target to Trigger"
+                },
+                {
+                  "entity": "input_number.cooling_min_outdoor_forecast",
+                  "name": "Min Outdoor Forecast High"
+                },
+                {
+                  "entity": "input_number.cooling_stop_solar_threshold",
+                  "name": "Solar Shutdown Limit"
+                },
+                {
+                  "entity": "input_number.cooling_stop_solar_duration",
+                  "name": "Solar Dip Duration (Mins)"
+                }
+              ]
+            },
+            {
+              "square": false,
+              "type": "grid",
+              "columns": 2,
+              "title": "Live System Performance",
+              "cards": [
+                {
+                  "type": "gauge",
+                  "entity": "climate.downstairs",
+                  "name": "Downstairs Avg",
+                  "min": 10,
+                  "max": 30,
+                  "needle": true,
+                  "attribute": "current_temperature"
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.thermal_comfort_dew_point",
+                  "min": 10,
+                  "max": 30,
+                  "needle": true
+                },
+                {
+                  "type": "gauge",
+                  "name": "Loop Flow Temp",
+                  "min": 10,
+                  "max": 25,
+                  "severity": {
+                    "green": 18,
+                    "yellow": 15,
+                    "red": 12
+                  },
+                  "entity": "sensor.m5atom_dev_flow_temp_out"
+                },
+                {
+                  "type": "gauge",
+                  "name": "Loop Return Temp",
+                  "min": 10,
+                  "max": 30,
+                  "entity": "sensor.m5atom_dev_flow_temp_return"
+                }
+              ]
+            },
+            {
+              "type": "sensor",
+              "entity": "sensor.solax_pv_total_power",
+              "name": "Current Solar Generation",
+              "graph": "line",
+              "detail": 1
+            },
+            {
+              "type": "history-graph",
+              "entities": [
+                {
+                  "entity": "sensor.met_office_sandhutton_temperature"
+                },
+                {
+                  "entity": "sensor.flow_temperature"
+                },
+                {
+                  "entity": "sensor.return_temperature"
+                },
+                {
+                  "entity": "climate.downstairs"
+                }
+              ],
+              "title": "History",
+              "hours_to_show": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

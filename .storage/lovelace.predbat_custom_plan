@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.predbat_custom_plan",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "Home",
+          "cards": [
+            {
+              "type": "custom:predbat-table-card",
+              "entity": "predbat.plan_html",
+              "columns": [
+                "time-column",
+                "import-column",
+                "export-column",
+                "state-column",
+                "limit-column",
+                "pv-column",
+                "load-column",
+                "soc-column",
+                "cost-column",
+                "total-column"
+              ],
+              "table_width": 100,
+              "fill_empty_cells": true,
+              "reset_day_totals": true,
+              "light_mode": "auto"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
