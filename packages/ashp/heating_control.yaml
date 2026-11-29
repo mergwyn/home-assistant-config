@@ -287,7 +287,7 @@ automation:
           new_offset: >
             {{ up_offset if is_state('binary_sensor.upstairs_heating_active', 'on') else down_offset }}
       - action: notify.all_devices
-        enabled: true
+        enabled: false
         data:
           message: "Setting WL Offset to {{ new_offset }}"
       - action: number.set_value
