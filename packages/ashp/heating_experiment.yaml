@@ -33,7 +33,7 @@ sensor:
   # Rolling 24 h mean outdoor temperature. At 00:05 it covers the previous day.
   - platform: statistics
     name: "Outdoor temp 24h mean"
-    entity_id: sensor.outdoor_temperature
+    entity_id: sensor.m5atom_dev_outdoor_temperature
     state_characteristic: mean
     max_age:
       hours: 24
@@ -50,10 +50,10 @@ sensor:
 
 utility_meter:
   ashp_elec_daily:
-    source: sensor.ashp_electricity_kwh
+    source: sensor.ashp_daily_energy_consumed_clamp
     cycle: daily
   ashp_heat_daily:
-    source: sensor.ashp_heat_output_kwh
+    source: sensor.m5atom_dev_daily_heat_generated
     cycle: daily
 
 # The file notifier setup varies by HA version. If this fails, use
