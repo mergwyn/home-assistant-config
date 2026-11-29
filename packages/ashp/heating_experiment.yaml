@@ -50,10 +50,10 @@ sensor:
 
 utility_meter:
   ashp_elec_daily:
-    source: sensor.ashp_daily_energy_consumed_clamp
+    source: sensor.ashp_total_energy_consumed_adjusted
     cycle: daily
   ashp_heat_daily:
-    source: sensor.m5atom_dev_daily_heat_generated
+    source: sensor.m5atom_dev_total_produced_energy
     cycle: daily
 
 # Appends one line to the CSV file. Replaces the old notify.file approach,
