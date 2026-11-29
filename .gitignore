@@ -18,7 +18,8 @@ packages/untracked_packages/
 secrets.yaml
 solax*
 solcast*
-.storage/
+.storage/*
+!.storage/lovelace*
 themes/mushroom
 tts/
 www/
