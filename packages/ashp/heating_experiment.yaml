@@ -66,6 +66,7 @@ notify:
 
 automation:
   - alias: "Heating experiment daily log"
+    id: automation_heating_experiment_daily_log
     trigger:
       - platform: time
         at: "00:05:00"
