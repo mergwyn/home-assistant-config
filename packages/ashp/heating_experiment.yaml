@@ -60,7 +60,7 @@ utility_meter:
 # which is no longer configurable from YAML in current HA versions.
 shell_command:
   heating_log_append: >-
-    echo '{{ line }}' >> /config/heating_experiment.csv
+    sh -c "echo '{{ line }}' >> /config/heating_experiment.csv
 
 automation:
   - alias: "Heating experiment daily log"
