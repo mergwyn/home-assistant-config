@@ -29,7 +29,10 @@ automation:
         for:
           minutes: 10
         id: below
-    conditions: []
+    conditions:
+      - condition: state
+        entity_id: input_boolean.cooling_season_enabled
+        state: 'on'
     actions:
       - action: notify.send_message
         metadata: {}
