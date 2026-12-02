@@ -19,7 +19,7 @@ template:
           {% set total = this.state | float(0) if this.state not in ['unknown', 'unavailable'] else 0 %}
           {% set delta = (now_v - prev_v) if now_v is not none and prev_v is not none else 0 %}
           {% set delta = delta if 0 <= delta <= 3 else 0 %}
-          {{ (total + (delta if 0 <= dhw <= 0.5 else 0)) | round(3) }}
+          {{ (total + (delta if dhw > 0.5 else 0)) | round(3) }}
 
   - trigger:
       - platform: state
@@ -38,6 +38,7 @@ template:
           {% set delta = (now_v - prev_v) if now_v is not none and prev_v is not none else 0 %}
           {% set delta = delta if 0 <= delta <= 3 else 0 %}
           {{ (total + (delta if 0 <= dhw <= 0.5 else 0)) | round(3) }}
+
 
   - sensor:
       - name: "Solax battery power signed"
