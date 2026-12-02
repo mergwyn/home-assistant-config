@@ -13,14 +13,13 @@ template:
         device_class: energy
         state_class: total_increasing
         state: >-
-          {% set clamp = states('sensor.ashp_clamp_energy') | float(0) %}
-          {% set previous = this.attributes.get('last_clamp', clamp) | float(0) %}
-          {% set delta = clamp - previous %}
+          {% set now_v = trigger.to_state.state | float(none) %}
+          {% set prev_v = trigger.from_state.state | float(none) if trigger.from_state else none %}
           {% set dhw = states('sensor.heating_ashp_hot_water_status') | float(-1) %}
-          {% if delta < 0 %}{% set delta = 0 %}{% endif %}
-          {{ (this.state | float(0)) + (delta if (dhw > 0.5) else 0) }}
-        attributes:
-          last_clamp: "{{ states('sensor.ashp_clamp_energy') | float(0) }}"
+          {% set total = this.state | float(0) if this.state not in ['unknown', 'unavailable'] else 0 %}
+          {% set delta = (now_v - prev_v) if now_v is not none and prev_v is not none else 0 %}
+          {% set delta = delta if 0 <= delta <= 3 else 0 %}
+          {{ (total + (delta if 0 <= dhw <= 0.5 else 0)) | round(3) }}
 
   - trigger:
       - platform: state
