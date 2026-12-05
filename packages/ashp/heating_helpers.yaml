@@ -115,6 +115,18 @@ template:
         {{ [generated / consumed, 8] | min | round(2) | float(0)}}
         {% endif -%}
 
+  - sensor:
+      - name: "Utility vs Outside temperature difference"
+        unique_id: template_sensor_utility_vs_outside_temp_diff
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: >
+          {{ has_value('sensor.roof_thermometer_1_temperature')
+              and has_value('sensor.met_office_sandhutton_temperature') }}
+        state: >
+          {{ (states('sensor.roof_thermometer_1_temperature') | float
+              - states('sensor.met_office_sandhutton_temperature') | float) | round(2) }}
+
   # Temperature sensors for climate
   # - sensor:
   #   - name: Landing temperature
