@@ -24,6 +24,7 @@ input_select:
   heating_experiment_mode:
     name: Heating experiment mode
     options:
+      - "1-baseline-auto"
       - "1-baseline"
       - "3-WL2"
       - "4-WL3"
