@@ -6,17 +6,18 @@
 #   2. In configuration.yaml add (if not already present):
 #        homeassistant:
 #          packages: !include_dir_named packages
-#   3. Replace the placeholder entity names below:
-#        sensor.ashp_electricity_kwh   cumulative electricity in (total_increasing)
-#        sensor.ashp_heat_output_kwh   cumulative heat out (total_increasing)
-#        sensor.outdoor_temperature    outdoor temperature
+#   3. Entity names below are set for this installation:
+#        sensor.ashp_total_energy_consumed_adjusted   cumulative electricity in
+#        sensor.m5atom_dev_total_produced_energy      cumulative heat out
+#        sensor.m5atom_dev_outdoor_temperature        outdoor temperature
+#        octopus current_rate sensor                  import price (GBP per kWh)
 #   4. Settings > System > Check configuration, then restart.
 #
 # Use: change input_select.heating_experiment_mode just after midnight,
 # at the same time as you change the setting on the heat pump.
 #
 # Output: heating_experiment.csv in the config directory, one line per day:
-#   date, mode, elec_kwh, heat_kwh, heating_degree_days, mean_wl_offset
+#   date, mode, elec_kwh, heat_kwh, heating_degree_days, mean_wl_offset, cost_gbp
 # Daily COP = heat_kwh / elec_kwh
 # Electricity per degree day = elec_kwh / heating_degree_days
 
@@ -56,6 +57,34 @@ utility_meter:
   experiment_ashp_heat_daily:
     source: sensor.m5atom_dev_total_produced_energy
     cycle: daily
+  experiment_ashp_cost_daily:
+    source: sensor.experiment_ashp_cost_total
+    cycle: daily
+
+# Running cost: each time the ASHP energy sensor increases, add
+# (increase in kWh) x (current import rate). Accumulates from first load.
+# Assumes the rate sensor reports GBP per kWh. If it reports pence,
+# divide the rate by 100 below.
+template:
+  - trigger:
+      - platform: state
+        entity_id: sensor.ashp_total_energy_consumed_adjusted
+    sensor:
+      - name: "Experiment ASHP cost total"
+        unique_id: experiment_ashp_cost_total
+        unit_of_measurement: "GBP"
+        device_class: monetary
+        state_class: total_increasing
+        state: >
+          {% set new = trigger.to_state.state | float(none) %}
+          {% set old = trigger.from_state.state | float(none) if trigger.from_state else none %}
+          {% set rate = states('sensor.octopus_energy_electricity_22l3527084_1580001758865_current_rate') | float(none) %}
+          {% set prev = this.state | float(0) %}
+          {% if new is none or old is none or rate is none or new < old %}
+            {{ prev }}
+          {% else %}
+            {{ (prev + (new - old) * rate) | round(4) }}
+          {% endif %}
 
 # Appends one line to the CSV file. Replaces the old notify.file approach,
 # which is no longer configurable from YAML in current HA versions.
@@ -79,5 +108,6 @@ automation:
               state_attr('sensor.experiment_ashp_elec_daily', 'last_period'),
               state_attr('sensor.experiment_ashp_heat_daily', 'last_period'),
               ([15.5 - states('sensor.outdoor_temp_24h_mean') | float(15.5), 0] | max) | round(2),
-              states('sensor.wl_offset_24h_mean')
+              states('sensor.wl_offset_24h_mean'),
+              (state_attr('sensor.experiment_ashp_cost_daily', 'last_period') | float(0)) | round(3)
             ] | join(',') }}
