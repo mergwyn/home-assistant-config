@@ -12,7 +12,6 @@ template:
       state: >
         {{ states("sensor.ashp_rad_circuits_calling") | int > 0  }}
 
-  - binary_sensor:
     - name: Only Upstairs Heating Active
       unique_id: template_binary_sensor_only_upstairs_heating_active
       icon: mdi:toggle-switch
@@ -27,11 +26,14 @@ template:
         {{ states("sensor.ashp_rad_circuits_calling") | int > 0
         and states("sensor.ashp_ufh_circuits_calling") | int == 0  }}
 
-  - binary_sensor:
     - name: "ASHP space heating active"
       unique_id: template_binary_sensor_ashp_space_heating_active
       device_class: heat
       state: "{{ states('sensor.m5atom_dev_zone_heating_status') | float(0) > 0 }}"
+
+    - name: "Holiday Mode"
+      unique_id: template_binary_sensor_holiday_mode
+      state: "{{ states('input_number.predbat_holiday_days_left') | int(0) > 0}}"
 
   - sensor:
       - name: "Downstairs target temperature"
