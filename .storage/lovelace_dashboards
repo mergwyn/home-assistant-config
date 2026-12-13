@@ -42,7 +42,7 @@
       },
       {
         "id": "predbat_custom_plan",
-        "show_in_sidebar": true,
+        "show_in_sidebar": false,
         "title": "PredBat plan",
         "require_admin": false,
         "mode": "storage",
@@ -60,7 +60,7 @@
       },
       {
         "id": "predator_control_card",
-        "show_in_sidebar": true,
+        "show_in_sidebar": false,
         "title": "PredBat control card",
         "require_admin": false,
         "mode": "storage",
@@ -156,6 +156,15 @@
         "url_path": "dashboard-test",
         "mode": "storage",
         "icon": "mdi:home-thermometer"
+      },
+      {
+        "id": "predbat_card",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "title": "Predbat card",
+        "url_path": "predbat-card",
+        "mode": "storage",
+        "icon": "mdi:home-lightning-bolt-outline"
       }
     ]
   }

@@ -72,13 +72,6 @@
                         "display_zero": true
                       },
                       {
-                        "entity": "sensor.north_external_socket_power",
-                        "name": "Pond",
-                        "icon": "mdi:waterfall",
-                        "secondary_info": {},
-                        "display_zero": true
-                      },
-                      {
                         "entity": "sensor.ashp_clamp_power",
                         "secondary_info": {
                           "unit_of_measurement": "°C",
@@ -98,6 +91,13 @@
                         "entity": "sensor.servers_power",
                         "name": "Servers",
                         "icon": "mdi:server"
+                      },
+                      {
+                        "entity": "sensor.north_external_socket_power",
+                        "name": "Pond",
+                        "icon": "mdi:waterfall",
+                        "secondary_info": {},
+                        "display_zero": true
                       }
                     ]
                   },
@@ -117,6 +117,7 @@
                   "max_expected_power": 2000,
                   "min_expected_power": 0.01,
                   "transparency_zero_lines": 0,
+                  "sort_individual_devices": false,
                   "dashboard_link": "/energy",
                   "kilo_threshold": 1000,
                   "base_decimals": 1,
@@ -154,14 +155,14 @@
                     },
                     "individual": [
                       {
-                        "entity": "sensor.ashp_clamp_daily_energy_consumed",
-                        "name": "ASHP",
-                        "icon": "mdi:heat-pump-outline",
+                        "entity": "sensor.myenergi_zappi_24876502_energy_used_today",
+                        "name": "Car",
                         "display_zero": true
                       },
                       {
-                        "entity": "sensor.myenergi_zappi_24876502_energy_used_today",
-                        "name": "Car",
+                        "entity": "sensor.ashp_clamp_daily_energy_consumed",
+                        "name": "ASHP",
+                        "icon": "mdi:heat-pump-outline",
                         "display_zero": true
                       },
                       {
@@ -175,6 +176,7 @@
                   "clickable_entities": true,
                   "display_zero_lines": true,
                   "use_new_flow_rate_model": false,
+                  "sort_individual_devices": false,
                   "energy_date_selection": true,
                   "wh_decimals": 1,
                   "kwh_decimals": 1,

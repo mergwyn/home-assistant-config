@@ -358,6 +358,114 @@
                   "extend_to": "now"
                 }
               ]
+            },
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "custom:apexcharts-card",
+                  "header": {
+                    "show": true,
+                    "title": "Indoor temperature - predicted vs actual"
+                  },
+                  "graph_span": "48h",
+                  "span": {
+                    "end": "hour"
+                  },
+                  "yaxis": [
+                    {
+                      "decimals": 1,
+                      "min": 17,
+                      "max": 23
+                    }
+                  ],
+                  "series": [
+                    {
+                      "entity": "sensor.downstairs_average_temperature",
+                      "name": "Actual",
+                      "type": "line",
+                      "stroke_width": 2
+                    },
+                    {
+                      "entity": "predheat.internal_temp",
+                      "name": "Predicted",
+                      "type": "line",
+                      "stroke_width": 2
+                    },
+                    {
+                      "entity": "predheat.internal_temp_h1",
+                      "name": "Target",
+                      "type": "line",
+                      "stroke_width": 1
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:apexcharts-card",
+                  "header": {
+                    "show": true,
+                    "title": "Outdoor temperature - predicted vs actual"
+                  },
+                  "graph_span": "48h",
+                  "span": {
+                    "end": "hour"
+                  },
+                  "yaxis": [
+                    {
+                      "decimals": 1
+                    }
+                  ],
+                  "series": [
+                    {
+                      "entity": "sensor.m5atom_dev_outdoor_temperature",
+                      "name": "Actual",
+                      "type": "line"
+                    },
+                    {
+                      "entity": "predheat.external_temp",
+                      "name": "Predicted",
+                      "type": "line"
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:apexcharts-card",
+                  "header": {
+                    "show": true,
+                    "title": "Heating energy per hour (kWh)"
+                  },
+                  "graph_span": "24h",
+                  "span": {
+                    "end": "hour"
+                  },
+                  "yaxis": [
+                    {
+                      "decimals": 2,
+                      "min": 0
+                    }
+                  ],
+                  "series": [
+                    {
+                      "entity": "sensor.ashp_total_energy_consumed_adjusted",
+                      "name": "Actual",
+                      "type": "column",
+                      "group_by": {
+                        "func": "delta",
+                        "duration": "1h"
+                      }
+                    },
+                    {
+                      "entity": "predheat.heat_energy",
+                      "name": "Predicted",
+                      "type": "column",
+                      "group_by": {
+                        "func": "delta",
+                        "duration": "1h"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }

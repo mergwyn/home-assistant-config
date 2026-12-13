@@ -150,15 +150,6 @@
               ]
             },
             {
-              "title": "History",
-              "type": "history-graph",
-              "hours_to_show": 24,
-              "entities": [
-                "sensor.roof_thermometer_1_temperature",
-                "sensor.outside_temperature"
-              ]
-            },
-            {
               "type": "custom:auto-entities",
               "card": {
                 "type": "entities"
@@ -199,6 +190,17 @@
                   }
                 ]
               }
+            },
+            {
+              "type": "history-graph",
+              "entities": [
+                "sensor.roof_thermometer_1_temperature",
+                "sensor.met_office_sandhutton_temperature",
+                "sensor.utility_vs_outside_temperature_difference",
+                "sensor.family_room_external_temperature"
+              ],
+              "title": "History",
+              "hours_to_show": 12
             }
           ]
         }
