@@ -2,93 +2,94 @@
 #   HEAT = sensor.ashp_heat_energy_total   (m5atom_dev, heat produced)
 #   ELEC = sensor.ashp_clamp_energy_total  (Zigbee clamp, energy used)
 
-sensor:
-  # --- 6 minute deltas ---
-  - platform: statistics
-    name: "ASHP heat change 6 min"
-    unique_id: ashp_heat_change_6_min
-    entity_id: sensor.m5atom_dev_total_produced_energy
-    state_characteristic: change
-    max_age:
-      minutes: 6
-    sampling_size: 60
-    precision: 3
-
-  - platform: statistics
-    name: "ASHP elec change 6 min"
-    unique_id: ashp_elec_change_6_min
-    entity_id: sensor.ashp_total_energy_consumed_adjusted
-    state_characteristic: change
-    max_age:
-      minutes: 6
-    sampling_size: 60
-    precision: 3
-
-  # --- 12 minute deltas ---
-  - platform: statistics
-    name: "ASHP heat change 12 min"
-    unique_id: ashp_heat_change_12_min
-    entity_id: sensor.m5atom_dev_total_produced_energy
-    state_characteristic: change
-    max_age:
-      minutes: 12
-    sampling_size: 120
-    precision: 3
-
-  - platform: statistics
-    name: "ASHP elec change 12 min"
-    unique_id: ashp_elec_change_12_min
-    entity_id: sensor.ashp_total_energy_consumed_adjusted
-    state_characteristic: change
-    max_age:
-      minutes: 12
-    sampling_size: 120
-    precision: 3
-
-template:
-  - sensor:
-      - name: "ASHP COP Rolling 6 min"
-        unique_id: ashp_cop_rolling_6_min
-        state_class: measurement
-        state: >
-          {% set heat = states('sensor.ashp_heat_change_6_min') | float(0) %}
-          {% set elec = states('sensor.ashp_elec_change_6_min') | float(0) %}
-          {% if elec >= 0.02 and heat >= 0 %}
-            {{ [heat / elec, 8] | min | round(2) }}
-          {% elif this.state in ['unknown', 'unavailable'] %}
-            0
-          {% else %}
-            {{ this.state }}
-          {% endif %}
-
-      - name: "ASHP COP Rolling 12 min"
-        unique_id: ashp_cop_rolling_12_min
-        state_class: measurement
-        state: >
-          {% set heat = states('sensor.ashp_heat_change_12_min') | float(0) %}
-          {% set elec = states('sensor.ashp_elec_change_12_min') | float(0) %}
-          {% if elec >= 0.04 and heat >= 0 %}
-            {{ [heat / elec, 8] | min | round(2) }}
-          {% elif this.state in ['unknown', 'unavailable'] %}
-            0
-          {% else %}
-            {{ this.state }}
-          {% endif %}
-
-  - binary_sensor:
-      - name: "ASHP Steady Run"
-        unique_id: ashp_steady_run
-        # Opens only after both signals have been above threshold for 2 min.
-        # Closes immediately when either drops.
-        delay_on:
-          seconds: 90
-        state: >
-          {{ states('sensor.m5atom_dev_last_minute_heat_generated') | float(0) > 500
-             and states('sensor.ashp_last_min_power') | float(0) > 200 }}
-
-  - sensor:
-      - name: "ASHP COP Instant Gated"
-        unique_id: ashp_cop_instant_gated
-        state_class: measurement
-        availability: "{{ is_state('binary_sensor.ashp_steady_run', 'on') }}"
-        state: "{{ states('sensor.cop_last_min') | float(0) }}"
+#sensor:
+#  # --- 6 minute deltas ---
+#  - platform: statistics
+#    name: "ASHP heat change 6 min"
+#    unique_id: ashp_heat_change_6_min
+#    entity_id: sensor.m5atom_dev_total_produced_energy
+#    state_characteristic: change
+#    max_age:
+#      minutes: 6
+#    sampling_size: 60
+#    precision: 3
+#
+#  - platform: statistics
+#    name: "ASHP elec change 6 min"
+#    unique_id: ashp_elec_change_6_min
+#    entity_id: sensor.ashp_total_energy_consumed_adjusted
+#    state_characteristic: change
+#    max_age:
+#      minutes: 6
+#    sampling_size: 60
+#    precision: 3
+#
+#  # --- 12 minute deltas ---
+#  - platform: statistics
+#    name: "ASHP heat change 12 min"
+#    unique_id: ashp_heat_change_12_min
+#    entity_id: sensor.m5atom_dev_total_produced_energy
+#    state_characteristic: change
+#    max_age:
+#      minutes: 12
+#    sampling_size: 120
+#    precision: 3
+#
+#  - platform: statistics
+#    name: "ASHP elec change 12 min"
+#    unique_id: ashp_elec_change_12_min
+#    entity_id: sensor.ashp_total_energy_consumed_adjusted
+#    state_characteristic: change
+#    max_age:
+#      minutes: 12
+#    sampling_size: 120
+#    precision: 3
+#
+#template:
+#  - sensor:
+#      - name: "ASHP COP Rolling 6 min"
+#        unique_id: ashp_cop_rolling_6_min
+#        state_class: measurement
+#        state: >
+#          {% set heat = states('sensor.ashp_heat_change_6_min') | float(0) %}
+#          {% set elec = states('sensor.ashp_elec_change_6_min') | float(0) %}
+#          {% if elec >= 0.02 and heat >= 0 %}
+#            {{ [heat / elec, 8] | min | round(2) }}
+#          {% elif this.state in ['unknown', 'unavailable'] %}
+#            0
+#          {% else %}
+#            {{ this.state }}
+#          {% endif %}
+#
+#      - name: "ASHP COP Rolling 12 min"
+#        unique_id: ashp_cop_rolling_12_min
+#        state_class: measurement
+#        state: >
+#          {% set heat = states('sensor.ashp_heat_change_12_min') | float(0) %}
+#          {% set elec = states('sensor.ashp_elec_change_12_min') | float(0) %}
+#          {% if elec >= 0.04 and heat >= 0 %}
+#            {{ [heat / elec, 8] | min | round(2) }}
+#          {% elif this.state in ['unknown', 'unavailable'] %}
+#            0
+#          {% else %}
+#            {{ this.state }}
+#          {% endif %}
+#
+#  - binary_sensor:
+#      - name: "ASHP Steady Run"
+#        unique_id: ashp_steady_run
+#        # Opens only after both signals have been above threshold for 2 min.
+#        # Closes immediately when either drops.
+#        delay_on:
+#          seconds: 90
+#        state: >
+#          {{ states('sensor.m5atom_dev_last_minute_heat_generated') | float(0) > 500
+#             and states('sensor.ashp_last_min_power') | float(0) > 200 }}
+#
+#  - sensor:
+#      - name: "ASHP COP Instant Gated"
+#        unique_id: ashp_cop_instant_gated
+#        state_class: measurement
+#        availability: "{{ is_state('binary_sensor.ashp_steady_run', 'on') }}"
+#        state: "{{ states('sensor.cop_last_min') | float(0) }}"
+#
