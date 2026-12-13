@@ -73,7 +73,7 @@ template:
         availability: >
           {# Only calculate if both sensors are actually numeric #}
           {{ is_number(states('sensor.kitchen_roof_humidity_stats')) and
-            is_number(states('sensor.kitchen_roof_humidity')) }}
+            is_number(states('sensor.kitchen_roof_soil_moisture')) }}
 
       - name: Wall Drying Status v2
         unique_id: wall_drying_status_v2
