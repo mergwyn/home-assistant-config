@@ -1,4 +1,4 @@
-automations:
+automation:
   - id: calibrate_thermostat_periodic
     alias: Calibrate thermostat periodic
     triggers:
@@ -125,7 +125,7 @@ automations:
       stored_traces: 20
 
 script:
-  - id: calibrate_thermostat_from_external_sensor
+  calibrate_thermostat_from_external_sensor:
     alias: Calibrate thermostat from external sensor
     description: Automically keeps external sensor and climate synced
     fields:
