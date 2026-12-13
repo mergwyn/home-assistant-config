@@ -121,7 +121,7 @@
     action: notify.all_devices
   mode: single
 - id: '1707388847637'
-  alias: Automatic Backups
+  alias: Automatic Backups - frequent
   description: ''
   use_blueprint:
     path: jcwillox/automatic_backups.yaml
@@ -130,8 +130,8 @@
       enable_yearly: false
       enable_monthly: false
       use_action_hourly: false
-      enable_daily: true
-      enable_weekly: true
+      enable_daily: false
+      enable_weekly: false
       backup_action:
       - data:
           name: '{{ name }}'
@@ -438,8 +438,8 @@
     path: jcwillox/notify_auto_backup.yaml
     input:
       devices:
-      - 78cb39889c1dcb87ba03e00bb015f537
       - 8ce10e80229e57f8be8e0c1354c0321e
+      notify_hass: true
 - id: '1737399034903'
   alias: Predbat error monitor
   description: Alert when Predbat has raised an exception
@@ -760,230 +760,6 @@
         value_template: '{{ now() - states(''sensor.uptime'')|as_datetime > timedelta(
           minutes = 5) }}'
         enabled: true
-- id: '1765368696331'
-  alias: Calibrate thermostat on change
-  description: ''
-  triggers:
-  - trigger: state
-    entity_id:
-    - sensor.office_external_temperature
-    id: office
-    for:
-      minutes: 2
-    variables:
-      thermostat: climate.office_thermostat
-      calibration: number.office_thermostat_local_temperature_calibration
-      sensor_extern: sensor.office_external_temperature
-  - trigger: state
-    entity_id:
-    - sensor.living_room_external_temperature
-    id: living room
-    for:
-      minutes: 2
-    variables:
-      thermostat: climate.living_room_thermostat
-      calibration: number.living_room_thermostat_local_temperature_calibration
-      sensor_extern: sensor.living_room_external_temperature
-  - trigger: state
-    entity_id:
-    - sensor.family_room_external_temperature
-    id: family room
-    for:
-      minutes: 2
-    variables:
-      thermostat: climate.family_room_thermostat
-      calibration: number.family_room_thermostat_local_temperature_calibration
-      sensor_extern: sensor.family_room_external_temperature
-  - trigger: state
-    entity_id:
-    - sensor.hall_external_temperature
-    id: hall
-    for:
-      minutes: 2
-    variables:
-      thermostat: climate.hall_thermostat
-      calibration: number.hall_thermostat_local_temperature_calibration
-      sensor_extern: sensor.hall_external_temperature
-  - trigger: state
-    entity_id:
-    - sensor.main_bedroom_temperature
-    id: bedroom
-    for:
-      minutes: 2
-    variables:
-      thermostat: climate.landing_thermostat
-      calibration: number.landing_thermostat_local_temperature_calibration
-      sensor_extern: sensor.main_bedroom_temperature
-  conditions:
-  - condition: template
-    value_template: "{# 1. Check if the variables actually exist for the trigger that
-      fired #} {% if thermostat is defined and sensor_extern is defined %}\n  \n  {#
-      2. Grab the states safely #}\n  {% set extern = states(sensor_extern) | float(none)
-      %}\n  {% set thermo = state_attr(thermostat, 'current_temperature') | float(none)
-      %}\n  \n  {# 3. Only evaluate if both entities actually returned valid numbers
-      #}\n  {% if extern is not none and thermo is not none %}\n    {{ (extern - thermo)
-      | abs >= 0.2 }}\n  {% else %}\n    false\n  {% endif %}\n\n{% else %}\n  {#
-      If a trigger didn't define these vars, let it pass (or change to false if desired)
-      #}\n  true \n{% endif %}"
-  actions:
-  - action: script.calibrate_thermostat_from_external_sensor
-    metadata: {}
-    data:
-      thermostat: '{{ thermostat }}'
-      calibration: '{{ calibration }}'
-      sensor_extern: '{{ sensor_extern }}'
-  mode: queued
-  trace:
-    stored_traces: 20
-- id: '1765376622934'
-  alias: Calibrate thermostat periodic
-  triggers:
-  - trigger: time_pattern
-    minutes: /15
-  conditions: []
-  actions:
-  - repeat:
-      for_each:
-      - thermostat: climate.living_room_thermostat
-        calibration: number.living_room_thermostat_local_temperature_calibration
-        sensor_extern: sensor.living_room_external_temperature
-      - thermostat: climate.family_room_thermostat
-        calibration: number.family_room_thermostat_local_temperature_calibration
-        sensor_extern: sensor.family_room_external_temperature
-      - thermostat: climate.office_thermostat
-        calibration: number.office_thermostat_local_temperature_calibration
-        sensor_extern: sensor.office_external_temperature
-      - thermostat: climate.hall_thermostat
-        calibration: number.hall_thermostat_local_temperature_calibration
-        sensor_extern: sensor.hall_external_temperature
-      - thermostat: climate.landing_thermostat
-        calibration: number.landing_thermostat_local_temperature_calibration
-        sensor_extern: sensor.main_bedroom_temperature
-      sequence:
-      - condition: template
-        value_template: "{{ not states(repeat.item.sensor_extern) in ['unavailable',
-          'unknown', 'none']\n   and not states(repeat.item.thermostat) in ['unavailable',
-          'unknown', 'none']\n   and not states(repeat.item.calibration) in ['unavailable',
-          'unknown', 'none'] }}"
-      - action: script.calibrate_thermostat_from_external_sensor
-        metadata: {}
-        data:
-          thermostat: '{{ repeat.item.thermostat }}'
-          calibration: '{{ repeat.item.calibration }}'
-          sensor_extern: '{{ repeat.item.sensor_extern }}'
-  mode: queued
-- id: '1765617311695'
-  alias: Cheap rate heating boost
-  description: ''
-  triggers:
-  - trigger: state
-    id: Boost On
-    entity_id:
-    - binary_sensor.target_timeframes_octopus_energy_import_heating_overnight_boost
-    from: 'off'
-    to: 'on'
-    for:
-      hours: 0
-      minutes: 1
-      seconds: 0
-  - trigger: state
-    id: Boost Off
-    entity_id:
-    - binary_sensor.target_timeframes_octopus_energy_import_heating_overnight_boost
-    from: 'on'
-    to: 'off'
-    for:
-      hours: 0
-      minutes: 1
-      seconds: 0
-  - trigger: state
-    id: Boost On
-    entity_id:
-    - input_boolean.heating_boost
-    to:
-    - 'on'
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 2
-  - trigger: state
-    id: Boost Off
-    entity_id:
-    - input_boolean.heating_boost
-    to:
-    - 'off'
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 2
-  conditions:
-  - condition: template
-    enabled: false
-    value_template: '{{ (not holiday_mode) and (states(''sensor.m5atom_dev_outdoor_temperature'')
-      | float < 10) }}
-
-      '
-  - condition: state
-    entity_id: binary_sensor.holiday_mode
-    state:
-    - 'off'
-  actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id:
-        - Boost On
-      sequence:
-      - action: script.set_climate
-        enabled: true
-        metadata: {}
-        data:
-          climate: downstairs
-          temperature: '{{ downstairs_boost | float}}'
-      - action: script.set_climate
-        enabled: false
-        metadata: {}
-        data:
-          climate: landing_thermostat
-          temperature: '{{ upstairs_comfort | float}}'
-      - action: input_boolean.turn_on
-        enabled: false
-        target:
-          entity_id: input_boolean.heating_boost
-    - conditions:
-      - condition: trigger
-        id:
-        - Boost Off
-      sequence:
-      - action: script.set_climate
-        enabled: true
-        metadata: {}
-        data:
-          climate: downstairs
-          temperature: '{{ downstairs_comfort | float}}'
-      - action: script.set_climate
-        enabled: false
-        metadata: {}
-        data:
-          climate: landing_thermostat
-          temperature: '{{ upstairs_comfort | float}}'
-      - action: input_boolean.turn_off
-        enabled: false
-        target:
-          entity_id: input_boolean.heating_boost
-  mode: single
-  variables:
-    climate: m5atom_dev_hot_water
-    holiday_temp: 10
-    holiday_mode: '{{ states(''binary_sensor.holiday_mode'') | bool }}'
-    downstairs_boost: '{{ holiday_temp if holiday_mode else states(''input_number.downstairs_boost'')
-      | float }}'
-    downstairs_comfort: '{{ holiday_temp if holiday_mode else states(''input_number.downstairs_comfort'')
-      | float }}'
-    upstairs_boost: '{{ holiday_temp if holiday_mode else states(''input_number.landing_thermostat_boost'')
-      | float }}'
-    upstairs_comfort: '{{ holiday_temp if holiday_mode else states(''input_number.landing_thermostat_comfort'')
-      | float }}'
 - id: '1765719759470'
   alias: Octopus next rate change alert
   description: 'Alert when the time of the octupus next rate changes.
@@ -1007,111 +783,6 @@
       message: 'Next rate start has changed to: {{ state_attr(''sensor.octopus_energy_electricity_22l3527084_1580001758865_next_rate'',
         ''start'') }}'
   mode: single
-- id: '1765731261389'
-  alias: Cheap rate daytime heating boost
-  description: ''
-  triggers:
-  - trigger: state
-    id: Boost On
-    entity_id:
-    - binary_sensor.target_timeframes_octopus_energy_import_heating_daytime_boost
-    from: 'off'
-    to: 'on'
-    for:
-      hours: 0
-      minutes: 1
-      seconds: 0
-  - trigger: state
-    id: Boost Off
-    entity_id:
-    - binary_sensor.target_timeframes_octopus_energy_import_heating_daytime_boost
-    from: 'on'
-    to: 'off'
-    for:
-      hours: 0
-      minutes: 1
-      seconds: 0
-  - trigger: state
-    id: Boost On
-    entity_id:
-    - input_boolean.heating_boost
-    to:
-    - 'on'
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 2
-  - trigger: state
-    id: Boost Off
-    entity_id:
-    - input_boolean.heating_boost
-    to:
-    - 'off'
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 2
-  conditions:
-  - condition: template
-    enabled: false
-    value_template: '{{ (not holiday_mode) and (states(''sensor.m5atom_dev_outdoor_temperature'')
-      | float < 10) }}
-
-      '
-  actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id:
-        - Boost On
-      sequence:
-      - action: script.set_climate
-        enabled: true
-        metadata: {}
-        data:
-          climate: downstairs
-          temperature: '{{ downstairs_boost | float}}'
-      - action: script.set_climate
-        enabled: false
-        metadata: {}
-        data:
-          climate: landing_thermostat
-          temperature: '{{ upstairs_comfort | float}}'
-      - action: input_boolean.turn_on
-        enabled: false
-        target:
-          entity_id: input_boolean.heating_boost
-    - conditions:
-      - condition: trigger
-        id:
-        - Boost Off
-      sequence:
-      - action: script.set_climate
-        enabled: true
-        metadata: {}
-        data:
-          climate: downstairs
-          temperature: '{{ downstairs_comfort | float}}'
-      - action: script.set_climate
-        enabled: false
-        metadata: {}
-        data:
-          climate: landing_thermostat
-          temperature: '{{ upstairs_comfort | float}}'
-      - action: input_boolean.turn_off
-        enabled: false
-        target:
-          entity_id: input_boolean.heating_boost
-  mode: single
-  variables:
-    climate: m5atom_dev_hot_water
-    downstairs_boost: '{{ states(''input_number.downstairs_boost'') | float }}'
-    downstairs_comfort: '{{ states(''input_number.downstairs_comfort'') | float }}'
-    upstairs_boost: '{{ states(''input_number.landing_thermostat_boost'') | float
-      }}'
-    upstairs_comfort: '{{ states(''input_number.landing_thermostat_comfort'') | float
-      }}'
-    holiday_mode: '{{ states(''binary_sensor.holiday_mode'') | bool }}'
 - id: '1770386039832'
   alias: 'Alert: Kitchen Wall Moisture Increase'
   description: Pings phone if wall moisture rises significantly above house baseline
@@ -1307,4 +978,36 @@
       - action: button.press
         target:
           entity_id: button.solax_update_charge_discharge_times
+  mode: single
+- id: '1796298742921'
+  alias: Automatic Backups - generational
+  description: Unified Generational Auto Backups (GFS)
+  triggers:
+  - trigger: time
+    at: 02:30:00
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ now().day == 1 }}'
+      sequence:
+      - action: auto_backup.backup_full
+        data:
+          keep_days: 180
+          name: 'MonthlyBackup: {{ now().strftime(''%A, %B %-d, %Y'') }}'
+    - conditions:
+      - condition: time
+        weekday:
+        - mon
+      sequence:
+      - action: auto_backup.backup_full
+        data:
+          keep_days: 28
+          name: 'WeeklyBackup: {{ now().strftime(''%A, %B %-d, %Y'') }}'
+    default:
+    - action: auto_backup.backup_full
+      data:
+        keep_days: 10
+        name: 'DailyBackup: {{ now().strftime(''%A, %B %-d, %Y'') }}'
   mode: single
