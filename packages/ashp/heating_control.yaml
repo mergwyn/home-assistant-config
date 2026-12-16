@@ -76,8 +76,8 @@ schedule:
   heating_up_boost:
     name: Heating upstairs boost
     monday: &boost_up
-      - {from: "07:00:00", to: "08:00:00"}
-      - {from: "21:30:00", to: "22:30:00"}
+      - {from: "06:30:00", to: "08:00:00"}
+      - {from: "21:00:00", to: "22:30:00"}
     tuesday: *boost_up
     wednesday: *boost_up
     thursday: *boost_up
@@ -87,7 +87,7 @@ schedule:
   heating_up_eco:
     name: Heating upstairs eco
     monday: &eco_up
-      - {from: "00:00:00", to: "07:00:00"}
+      - {from: "00:00:00", to: "06:30:00"}
       - {from: "22:30:00", to: "24:00:00"}
     tuesday: *eco_up
     wednesday: *eco_up
