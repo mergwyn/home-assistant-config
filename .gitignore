@@ -1,4 +1,5 @@
 backups/
+ha-tools.sh
 appadaemon/save/
 .cloud/
 .code-server/
