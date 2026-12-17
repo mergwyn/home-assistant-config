@@ -29,7 +29,7 @@ template:
     - name: "ASHP space heating active"
       unique_id: template_binary_sensor_ashp_space_heating_active
       device_class: heat
-      state: "{{ states('sensor.m5atom_dev_zone_heating_status') | float(0) > 0 }}"
+      state: "{{ states('sensor.heating_ashp_zone_1_heating_status') | float(0) > 0 }}"
 
     - name: "Holiday Mode"
       unique_id: template_binary_sensor_holiday_mode
