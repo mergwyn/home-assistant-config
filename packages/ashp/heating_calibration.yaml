@@ -1,133 +1,78 @@
 automation:
-  - id: calibrate_thermostat_periodic
-    alias: Calibrate thermostat periodic
-    triggers:
-      - trigger: time_pattern
-        minutes: /15
-    conditions: []
-    actions:
-      - repeat:
-          for_each:
-            - thermostat: climate.living_room_thermostat
-              calibration: number.living_room_thermostat_local_temperature_calibration
-              sensor_extern: sensor.living_room_external_temperature
-            - thermostat: climate.family_room_thermostat
-              calibration: number.family_room_thermostat_local_temperature_calibration
-              sensor_extern: sensor.family_room_external_temperature
-            - thermostat: climate.office_thermostat
-              calibration: number.office_thermostat_local_temperature_calibration
-              sensor_extern: sensor.office_external_temperature
-            - thermostat: climate.hall_thermostat
-              calibration: number.hall_thermostat_local_temperature_calibration
-              sensor_extern: sensor.hall_external_temperature
-            - thermostat: climate.landing_thermostat
-              calibration: number.landing_thermostat_local_temperature_calibration
-              sensor_extern: sensor.main_bedroom_temperature
-          sequence:
-            - condition: template
-              value_template: >-
-                {{ not states(repeat.item.sensor_extern) in ['unavailable',
-                'unknown', 'none']
-                   and not states(repeat.item.thermostat) in ['unavailable', 'unknown', 'none']
-                   and not states(repeat.item.calibration) in ['unavailable', 'unknown', 'none'] }}
-            - action: script.calibrate_thermostat_from_external_sensor
-              metadata: {}
-              data:
-                thermostat: '{{ repeat.item.thermostat }}'
-                calibration: '{{ repeat.item.calibration }}'
-                sensor_extern: '{{ repeat.item.sensor_extern }}'
+  - id: calibrate_thermostats
+    alias: Calibrate thermostats from external sensors
+    description: >-
+      Keeps each thermostat's local temperature calibration in line with its
+      external sensor. Single pair list; triggers on sensor change, thermostat
+      report, and a 5 minute fallback. Writes are gated in the script.
     mode: queued
-
-  - id: calibrate_thermostat_on_change
-    alias: Calibrate thermostat on change
-    description: ''
-    triggers:
-      - trigger: state
-        entity_id:
-          - sensor.office_external_temperature
-        id: office
-        for:
-          minutes: 2
-        variables:
-          thermostat: climate.office_thermostat
+    variables:
+      pairs:
+        - thermostat: climate.living_room_thermostat
+          calibration: number.living_room_thermostat_local_temperature_calibration
+          sensor_extern: sensor.living_room_external_temperature
+        - thermostat: climate.family_room_thermostat
+          calibration: number.family_room_thermostat_local_temperature_calibration
+          sensor_extern: sensor.family_room_external_temperature
+        - thermostat: climate.office_thermostat
           calibration: number.office_thermostat_local_temperature_calibration
           sensor_extern: sensor.office_external_temperature
+        - thermostat: climate.hall_thermostat
+          calibration: number.hall_thermostat_local_temperature_calibration
+          sensor_extern: sensor.hall_external_temperature
+        - thermostat: climate.landing_thermostat
+          calibration: number.landing_thermostat_local_temperature_calibration
+          sensor_extern: sensor.main_bedroom_temperature
+    triggers:
+      # External sensor changed
       - trigger: state
         entity_id:
           - sensor.living_room_external_temperature
-        id: living room
-        for:
-          minutes: 2
-        variables:
-          thermostat: climate.living_room_thermostat
-          calibration: number.living_room_thermostat_local_temperature_calibration
-          sensor_extern: sensor.living_room_external_temperature
-      - trigger: state
-        entity_id:
           - sensor.family_room_external_temperature
-        id: family room
-        for:
-          minutes: 2
-        variables:
-          thermostat: climate.family_room_thermostat
-          calibration: number.family_room_thermostat_local_temperature_calibration
-          sensor_extern: sensor.family_room_external_temperature
-      - trigger: state
-        entity_id:
+          - sensor.office_external_temperature
           - sensor.hall_external_temperature
-        id: hall
+          - sensor.main_bedroom_temperature
+        not_to: [unavailable, unknown]
         for:
-          minutes: 2
-        variables:
-          thermostat: climate.hall_thermostat
-          calibration: number.hall_thermostat_local_temperature_calibration
-          sensor_extern: sensor.hall_external_temperature
+          seconds: 30
+      # Thermostat reported a new local temperature
       - trigger: state
         entity_id:
-          - sensor.main_bedroom_temperature
-        id: bedroom
-        for:
-          minutes: 2
-        variables:
-          thermostat: climate.landing_thermostat
-          calibration: number.landing_thermostat_local_temperature_calibration
-          sensor_extern: sensor.main_bedroom_temperature
-    conditions:
-      - condition: template
-        value_template: >-
-          {# 1. Check if the variables actually exist for the trigger that fired #}
-          {% if thermostat is defined and sensor_extern is defined %}
-
-            {# 2. Grab the states safely #}
-            {% set extern = states(sensor_extern) | float(none) %}
-            {% set thermo = state_attr(thermostat, 'current_temperature') | float(none) %}
-
-            {# 3. Only evaluate if both entities actually returned valid numbers #}
-            {% if extern is not none and thermo is not none %}
-              {{ (extern - thermo) | abs >= 0.2 }}
-            {% else %}
-              false
-            {% endif %}
-
-          {% else %}
-            {# If a trigger didn't define these vars, let it pass (or change to false if desired) #}
-            true
-          {% endif %}
+          - climate.living_room_thermostat
+          - climate.family_room_thermostat
+          - climate.office_thermostat
+          - climate.hall_thermostat
+          - climate.landing_thermostat
+        attribute: current_temperature
+      # Fallback / retry for anything skipped by the script's gates
+      - trigger: time_pattern
+        minutes: /5
     actions:
-      - action: script.calibrate_thermostat_from_external_sensor
-        metadata: {}
-        data:
-          thermostat: '{{ thermostat }}'
-          calibration: '{{ calibration }}'
-          sensor_extern: '{{ sensor_extern }}'
-    mode: queued
-    trace:
-      stored_traces: 20
+      - variables:
+          targets: >-
+            {% if trigger.platform == 'state' %}
+              {{ pairs | selectattr(
+                   'thermostat' if trigger.entity_id.startswith('climate.') else 'sensor_extern',
+                   'eq', trigger.entity_id) | list }}
+            {% else %}
+              {{ pairs }}
+            {% endif %}
+      - repeat:
+          for_each: "{{ targets }}"
+          sequence:
+            - action: script.calibrate_thermostat_from_external_sensor
+              data:
+                thermostat: "{{ repeat.item.thermostat }}"
+                calibration: "{{ repeat.item.calibration }}"
+                sensor_extern: "{{ repeat.item.sensor_extern }}"
 
 script:
   calibrate_thermostat_from_external_sensor:
     alias: Calibrate thermostat from external sensor
-    description: Automically keeps external sensor and climate synced
+    description: >-
+      Recomputes the thermostat's calibration offset from its external sensor.
+      Only writes when the thermostat has reported since the last write, the
+      change exceeds the deadband, and the step is within the sanity limit.
     fields:
       thermostat:
         description: eg climate.landing_thermostat
@@ -135,36 +80,35 @@ script:
         description: eg number.landing_thermostat_local_temperature_calibration
       sensor_extern:
         description: eg sensor.main_bedroom_temperature
+    variables:
+      deadband: 0.2         # minimum change in offset worth writing
+      max_step: 4.0         # sanity limit on a single adjustment
+      timeout_seconds: 600  # give up waiting for a thermostat report after this
     trace:
       stored_traces: 20
     sequence:
+      - variables:
+          extern: "{{ states(sensor_extern) | float(none) }}"
+          thermo: "{{ state_attr(thermostat, 'current_temperature') | float(none) }}"
+          cal_curr: "{{ states(calibration) | float(none) }}"
       - condition: template
         value_template: >-
-          {% set extern = states(sensor_extern) | float(none) %}
-          {% set thermo_cur = state_attr(thermostat, "current_temperature") | float(none) %}
-
-          {% set cal_curr = states(calibration) | float(none) %}
-
-          {% if extern is none or thermo_cur is none or cal_curr is none %}
-            false
-          {% else %}
-            {# 3. Only run if the calculated adjustment is sane (e.g., less than 4 degrees total change) #}
-            {% set cal_new = (extern - thermo_cur + cal_curr) | round(1) %}
-            {% set total_change = (cal_new - cal_curr) | abs %}
-            {{ total_change <= 4.0 }}
-          {% endif %}
-
+          {{ extern is not none and thermo is not none and cal_curr is not none }}
+      - variables:
+          cal_min: "{{ state_attr(calibration, 'min') | float(-10) }}"
+          cal_max: "{{ state_attr(calibration, 'max') | float(10) }}"
+          cal_new: >-
+            {{ [[(extern - thermo + cal_curr) | round(1), cal_min] | max, cal_max] | min }}
+          settled: >-
+            {% set cal_changed = states[calibration].last_changed %}
+            {% set reported = states[thermostat].last_updated > cal_changed %}
+            {{ reported or (now() - cal_changed).total_seconds() > timeout_seconds }}
+      - condition: template
+        value_template: >-
+          {% set change = (cal_new - cal_curr) | abs %}
+          {{ settled and deadband <= change <= max_step }}
       - action: number.set_value
-        metadata: {}
+        target:
+          entity_id: "{{ calibration }}"
         data:
-          entity_id: '{{ calibration }}'
-          value: >-
-            {% set extern = states(sensor_extern) | float %}
-            {% set thermo_cur = state_attr(thermostat, "current_temperature") | float %}
-            {% set cal_curr = states(calibration) | float %}
-            {% set cal_min = state_attr(calibration, "min") | float(-10) %}
-            {% set cal_max = state_attr(calibration, "max") | float(10) %}
-            {% set cal_new = (extern - thermo_cur + cal_curr) | round(1) %}
-
-            {# Safely clamp within the thermostat's hardware limits #}
-            {{ min(max(cal_new, cal_min), cal_max) }}
+          value: "{{ cal_new }}"
