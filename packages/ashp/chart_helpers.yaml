@@ -1,0 +1,4 @@
+input_select:
+  ashp_chart_range:
+    name: ASHP chart range
+    options: ["1h", "6h", "12h", "24h", "3d", "7d"]
