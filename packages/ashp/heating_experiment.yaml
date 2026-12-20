@@ -17,7 +17,7 @@
 # at the same time as you change the setting on the heat pump.
 #
 # Output: heating_experiment.csv in the config directory, one line per day:
-#   date, mode, elec_kwh, heat_kwh, heating_degree_days, mean_wl_offset, cost_gbp, mean_outdoor_c, max_flow_above_target
+#   date, mode, elec_kwh, heat_kwh, heating_degree_days, mean_wl_offset, cost_gbp, mean_outdoor_c, max_flow_above_target (heating only, excl. DHW)
 # Daily COP = heat_kwh / elec_kwh
 # Electricity per degree day = elec_kwh / heating_degree_days
 
@@ -76,15 +76,22 @@ utility_meter:
 # Assumes the rate sensor reports GBP per kWh. If it reports pence,
 # divide the rate by 100 below.
 template:
+  # Flow temp minus WL target, only while space heating is active and DHW
+  # is not active (the WL target does not apply during DHW). Unavailable
+  # otherwise, so the 24 h max statistics sensor ignores those periods.
   - sensor:
       - name: "Experiment flow minus WL target"
         unique_id: experiment_flow_minus_wl_target
         unit_of_measurement: "°C"
         state_class: measurement
+        availability: >
+          {{ is_state('binary_sensor.ashp_space_heating_active', 'on')
+             and not is_state('binary_sensor.ashp_dhw_active', 'on')
+             and is_number(states('sensor.m5atom_dev_flow_temp_out'))
+             and is_number(states('sensor.m5atom_dev_flow_temp_wl_target')) }}
         state: >
-          {% set f = states('sensor.m5atom_dev_flow_temp_out') | float(none) %}
-          {% set t = states('sensor.m5atom_dev_flow_temp_wl_target') | float(none) %}
-          {{ (f - t) | round(2) if f is not none and t is not none else none }}
+          {{ (states('sensor.m5atom_dev_flow_temp_out') | float
+              - states('sensor.m5atom_dev_flow_temp_wl_target') | float) | round(2) }}
 
   - trigger:
       - platform: state
@@ -131,5 +138,5 @@ automation:
               states('sensor.wl_offset_24h_mean'),
               (state_attr('sensor.experiment_ashp_cost_daily', 'last_period') | float(0)) | round(3),
               (states('sensor.outdoor_temp_24h_mean') | float(0)) | round(2),
-              (states('sensor.experiment_flow_minus_wl_target_24h_max') | float(0)) | round(2)
+              (states('sensor.experiment_flow_minus_wl_target_24h_max') | float | round(2)) if is_number(states('sensor.experiment_flow_minus_wl_target_24h_max')) else ''
             ] | join(',') }}
