@@ -1,5 +1,11 @@
-# ASHP COP split: DHW vs space heating
-# Place in the packages directory, e.g. packages/ashp_cop_split.yaml
+# ASHP COP split: DHW vs space heating vs idle
+# Place in packages/ashp_cop_split.yaml
+#
+# Requires (defined elsewhere, unchanged):
+#   sensor.ashp_total_energy_consumed_adjusted  (your offset clamp kWh sensor)
+#   sensor.ashp_clamp_energy, sensor.ashp_last_min_power (W)
+#   sensor.m5atom_dev_total_produced_energy, sensor.m5atom_dev_cop_instant
+#   sensor.heating_ashp_hot_water_status
 
 template:
   - binary_sensor:
@@ -11,7 +17,43 @@ template:
           {{ states('sensor.heating_ashp_hot_water_status') | is_number }}
 
   - sensor:
-      # Last hour (rolling)
+      # Mode: idle below 100 W or when the clamp has gone quiet
+      - name: ASHP COP Mode
+        unique_id: template_sensor_ashp_cop_mode
+        state: >
+          {% set p = states('sensor.ashp_last_min_power') | float(0) %}
+          {% set age = (now() - states.sensor.ashp_last_min_power.last_updated).total_seconds() %}
+          {% if p < 100 or age > 900 %}idle
+          {% elif is_state('binary_sensor.ashp_dhw_active', 'on') %}dhw
+          {% else %}heating{% endif %}
+        availability: >
+          {{ states('sensor.ashp_last_min_power') | is_number
+             and states('binary_sensor.ashp_dhw_active') not in ['unavailable', 'unknown'] }}
+
+      # Clamp power gated per mode
+      - name: ASHP Elec Power DHW
+        unique_id: template_sensor_ashp_elec_power_dhw
+        unit_of_measurement: W
+        device_class: power
+        state: >
+          {{ states('sensor.ashp_last_min_power') | float(0)
+             if is_state('sensor.ashp_cop_mode', 'dhw') else 0 }}
+      - name: ASHP Elec Power Heating
+        unique_id: template_sensor_ashp_elec_power_heating
+        unit_of_measurement: W
+        device_class: power
+        state: >
+          {{ states('sensor.ashp_last_min_power') | float(0)
+             if is_state('sensor.ashp_cop_mode', 'heating') else 0 }}
+      - name: ASHP Elec Power Idle
+        unique_id: template_sensor_ashp_elec_power_idle
+        unit_of_measurement: W
+        device_class: power
+        state: >
+          {{ states('sensor.ashp_last_min_power') | float(0)
+             if is_state('sensor.ashp_cop_mode', 'idle') else 0 }}
+
+      # COP: last hour (rolling)
       - name: ASHP COP - Last Hour DHW
         unique_id: template_sensor_cop_last_hour_dhw
         state_class: measurement
@@ -19,7 +61,7 @@ template:
         state: >
           {% set g = states('sensor.ashp_last_hour_heat_dhw') | float(0) %}
           {% set c = states('sensor.ashp_last_hour_energy_dhw') | float(0) %}
-          {{ 0 if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
+          {{ none if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
       - name: ASHP COP - Last Hour Heating
         unique_id: template_sensor_cop_last_hour_heating
         state_class: measurement
@@ -27,9 +69,9 @@ template:
         state: >
           {% set g = states('sensor.ashp_last_hour_heat_heating') | float(0) %}
           {% set c = states('sensor.ashp_last_hour_energy_heating') | float(0) %}
-          {{ 0 if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
+          {{ none if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
 
-      # Daily
+      # COP: daily
       - name: ASHP COP - Daily DHW
         unique_id: template_sensor_cop_daily_dhw
         state_class: measurement
@@ -37,7 +79,7 @@ template:
         state: >
           {% set g = states('sensor.ashp_heat_daily_dhw') | float(0) %}
           {% set c = states('sensor.ashp_elec_daily_dhw') | float(0) %}
-          {{ 0 if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
+          {{ none if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
       - name: ASHP COP - Daily Heating
         unique_id: template_sensor_cop_daily_heating
         state_class: measurement
@@ -45,9 +87,9 @@ template:
         state: >
           {% set g = states('sensor.ashp_heat_daily_heating') | float(0) %}
           {% set c = states('sensor.ashp_elec_daily_heating') | float(0) %}
-          {{ 0 if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
+          {{ none if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
 
-      # Total
+      # COP: total
       - name: ASHP COP - Total DHW
         unique_id: template_sensor_cop_total_dhw
         state_class: measurement
@@ -55,7 +97,7 @@ template:
         state: >
           {% set g = states('sensor.ashp_heat_total_dhw') | float(0) %}
           {% set c = states('sensor.ashp_elec_total_dhw') | float(0) %}
-          {{ 0 if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
+          {{ none if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
       - name: ASHP COP - Total Heating
         unique_id: template_sensor_cop_total_heating
         state_class: measurement
@@ -63,91 +105,138 @@ template:
         state: >
           {% set g = states('sensor.ashp_heat_total_heating') | float(0) %}
           {% set c = states('sensor.ashp_elec_total_heating') | float(0) %}
-          {{ 0 if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
+          {{ none if g == 0 or c == 0 else [g / c, 8] | min | round(2) }}
 
-      # Instant (reuses the existing last-minute COP)
+      # COP: lifetime system COP (all modes, includes idle draw)
+      - name: ASHP COP - Lifetime
+        unique_id: template_sensor_cop_lifetime
+        state_class: measurement
+        icon: mdi:chart-bar
+        state: >
+          {% set g = states('sensor.m5atom_dev_total_produced_energy') | float(0) %}
+          {% set c = states('sensor.ashp_total_energy_consumed_adjusted') | float(0) %}
+          {{ none if g == 0 or c == 0 else (g / c) | round(2) }}
+
+      # COP: instant (existing last-minute COP, split by mode)
       - name: ASHP COP - Instant DHW
         unique_id: template_sensor_cop_instant_dhw
         state_class: measurement
         icon: mdi:chart-bar
         state: >
-          {% if is_state('binary_sensor.ashp_dhw_active', 'on') %}
-            {{ states('sensor.m5atom_dev_cop_instant') | float(0) | round(2) }}
-          {% else %}
-            0.0
-          {% endif %}
-
+          {{ states('sensor.m5atom_dev_cop_instant') | float(0) | round(2)
+             if is_state('sensor.ashp_cop_mode', 'dhw') else none }}
       - name: ASHP COP - Instant Heating
         unique_id: template_sensor_cop_instant_heating
         state_class: measurement
         icon: mdi:chart-bar
         state: >
-          {% if is_state('binary_sensor.ashp_dhw_active', 'off') %}
-            {{ states('sensor.m5atom_dev_cop_instant') | float(0) | round(2) }}
-          {% else %}
-            0.0
-          {% endif %}
+          {{ states('sensor.m5atom_dev_cop_instant') | float(0) | round(2)
+             if is_state('sensor.ashp_cop_mode', 'heating') else none }}
 
-utility_meter:
-  # Heat produced
-  ashp_heat_daily:
-    source: sensor.m5atom_dev_total_produced_energy
-    cycle: daily
-    tariffs: [dhw, heating]
-  ashp_heat_total:
-    source: sensor.m5atom_dev_total_produced_energy
-    tariffs: [dhw, heating]
-
-  # Electricity consumed (clamp)
-  ashp_elec_daily:
-    source: sensor.ashp_clamp_energy
-    cycle: daily
-    tariffs: [dhw, heating]
-  ashp_elec_total:
-    source: sensor.ashp_clamp_energy
-    tariffs: [dhw, heating]
+      # Drift check: clamp daily kWh minus sum of integrated modes
+      - name: ASHP Elec Integration Drift Daily
+        unique_id: template_sensor_ashp_elec_drift_daily
+        unit_of_measurement: kWh
+        state: >
+          {{ (states('sensor.ashp_clamp_daily') | float(0)
+              - states('sensor.ashp_elec_daily_dhw') | float(0)
+              - states('sensor.ashp_elec_daily_heating') | float(0)
+              - states('sensor.ashp_elec_daily_idle') | float(0)) | round(2) }}
 
 sensor:
-  # Rolling last-hour change of the per-mode total meters
+  # Electricity: integrate the gated power per mode (feeds the meters below)
+  - platform: integration
+    source: sensor.ashp_elec_power_dhw
+    name: ashp_elec_int_dhw
+    unique_id: integration_ashp_elec_int_dhw
+    unit_prefix: k
+    unit_time: h
+    method: left
+    max_sub_interval: "00:01:00"
+  - platform: integration
+    source: sensor.ashp_elec_power_heating
+    name: ashp_elec_int_heating
+    unique_id: integration_ashp_elec_int_heating
+    unit_prefix: k
+    unit_time: h
+    method: left
+    max_sub_interval: "00:01:00"
+  - platform: integration
+    source: sensor.ashp_elec_power_idle
+    name: ashp_elec_int_idle
+    unique_id: integration_ashp_elec_int_idle
+    unit_prefix: k
+    unit_time: h
+    method: left
+    max_sub_interval: "00:01:00"
+
+  # Rolling last-hour change of the per-mode totals
   - platform: statistics
     name: ASHP Last Hour Heat DHW
     unique_id: statistics_sensor_ashp_last_hour_heat_dhw
     entity_id: sensor.ashp_heat_total_dhw
     state_characteristic: change
-    max_age:
-      hours: 1
+    max_age: {hours: 1}
     sampling_size: 1000
     keep_last_sample: true
-
   - platform: statistics
     name: ASHP Last Hour Heat Heating
     unique_id: statistics_sensor_ashp_last_hour_heat_heating
     entity_id: sensor.ashp_heat_total_heating
     state_characteristic: change
-    max_age:
-      hours: 1
+    max_age: {hours: 1}
     sampling_size: 1000
     keep_last_sample: true
-
   - platform: statistics
     name: ASHP Last Hour Energy DHW
     unique_id: statistics_sensor_ashp_last_hour_energy_dhw
     entity_id: sensor.ashp_elec_total_dhw
     state_characteristic: change
-    max_age:
-      hours: 1
+    max_age: {hours: 1}
     sampling_size: 1000
     keep_last_sample: true
-
   - platform: statistics
     name: ASHP Last Hour Energy Heating
     unique_id: statistics_sensor_ashp_last_hour_energy_heating
     entity_id: sensor.ashp_elec_total_heating
     state_characteristic: change
-    max_age:
-      hours: 1
+    max_age: {hours: 1}
     sampling_size: 1000
     keep_last_sample: true
+
+utility_meter:
+  # Heat: Samsung counter, split by tariff
+  ashp_heat_daily:
+    source: sensor.m5atom_dev_total_produced_energy
+    cycle: daily
+    tariffs: [dhw, heating, idle]
+  ashp_heat_total:
+    source: sensor.m5atom_dev_total_produced_energy
+    tariffs: [dhw, heating, idle]
+
+  # Electricity totals (no cycle, so they can be calibrated to carry old values over)
+  ashp_elec_total_dhw:
+    source: sensor.ashp_elec_int_dhw
+  ashp_elec_total_heating:
+    source: sensor.ashp_elec_int_heating
+  ashp_elec_total_idle:
+    source: sensor.ashp_elec_int_idle
+
+  # Electricity dailies
+  ashp_elec_daily_dhw:
+    source: sensor.ashp_elec_int_dhw
+    cycle: daily
+  ashp_elec_daily_heating:
+    source: sensor.ashp_elec_int_heating
+    cycle: daily
+  ashp_elec_daily_idle:
+    source: sensor.ashp_elec_int_idle
+    cycle: daily
+
+  # Clamp daily kWh, for the drift check
+  ashp_clamp_daily:
+    source: sensor.ashp_total_energy_consumed_adjusted
+    cycle: daily
 
 automation:
   - id: ashp_cop_tariff_switch
@@ -155,14 +244,14 @@ automation:
     mode: restart
     triggers:
       - trigger: state
-        entity_id: binary_sensor.ashp_dhw_active
+        entity_id: sensor.ashp_cop_mode
       - trigger: homeassistant
         event: start
     conditions:
       - condition: not
         conditions:
           - condition: state
-            entity_id: binary_sensor.ashp_dhw_active
+            entity_id: sensor.ashp_cop_mode
             state: unavailable
     actions:
       - action: select.select_option
@@ -170,8 +259,5 @@ automation:
           entity_id:
             - select.ashp_heat_daily
             - select.ashp_heat_total
-            - select.ashp_elec_daily
-            - select.ashp_elec_total
         data:
-          option: >
-            {{ 'dhw' if is_state('binary_sensor.ashp_dhw_active', 'on') else 'heating' }}
+          option: "{{ states('sensor.ashp_cop_mode') }}"
