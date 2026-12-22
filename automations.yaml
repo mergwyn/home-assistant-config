@@ -32,41 +32,6 @@
   - service: solcast_solar.update_forecasts
     data: {}
   mode: single
-- id: '1695742406464'
-  alias: 'AutoBackup: Daily Backup'
-  description: ''
-  trigger:
-    platform: time
-    at: 02:30:00
-  condition:
-    condition: time
-    weekday:
-    - tue
-    - wed
-    - thu
-    - fri
-    - sat
-    - sun
-  action:
-    service: auto_backup.backup_full
-    data:
-      name: 'DailyBackup: {{ now().strftime(''%A, %B %-d, %Y'') }}'
-      keep_days: 7
-- id: '1695742480514'
-  alias: 'AutoBackup: Weekly Backup'
-  description: ''
-  trigger:
-  - platform: time
-    at: 02:30:00
-  condition:
-  - condition: time
-    weekday:
-    - mon
-  action:
-  - service: auto_backup.backup_full
-    data:
-      name: 'WeeklyBackup: {{ now().strftime(''%A, %B %-d, %Y'') }}'
-      keep_days: 14
 - id: '1702199064765'
   alias: Reduced current set for overnight charge
   description: ''
@@ -798,8 +763,8 @@
   actions:
   - data:
       title: ⚠️ Roof Leak Warning
-      message: Wall moisture is {{ states('sensor.kitchen_roof_humidity') }}% - {{
-        states('sensor.wall_moisture_delta') }}% higher than house average.
+      message: Wall moisture is {{ states('sensor.kitchen_roof_humidity_stats') }}%
+        - {{ states('sensor.wall_moisture_delta') }}% higher than house average.
       data:
         priority: high
         clickAction: /lovelace/roof-stats
@@ -853,7 +818,7 @@
     trigger: time
   conditions:
   - condition: numeric_state
-    entity_id: sensor.kitchen_roof_humidity
+    entity_id: sensor.kitchen_roof_humidity_stats
     above: 85
   actions:
   - action: weather.get_forecasts
@@ -872,7 +837,7 @@
     - action: notify.mobile_app_iphone
       data:
         title: ⚠️ Roof Ingress Risk
-        message: 'Roof moisture is high ({{ states(''sensor.kitchen_roof_humidity'')
+        message: 'Roof moisture is high ({{ states(''sensor.kitchen_roof_humidity_stats'')
           }}%).  Heavy rain ({{ daily_forecast[''weather.home''].forecast[0].precipitation
           }}mm)  is forecast for today.
 
