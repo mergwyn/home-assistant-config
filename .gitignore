@@ -26,3 +26,6 @@ tts/
 www/
 .velero/
 .cache/
+heating_experiment.csv
+*maps.sh
+list-helpers.sh
