@@ -43,7 +43,7 @@
                 {
                   "entity": "binary_sensor.ashp_cooling_allowed_today",
                   "name": "Automation Allowed Today",
-                  "secondary_info": "last-changed"
+                  "secondary_info": "last_changed"
                 },
                 {
                   "entity": "weather.met_office_sandhutton"
@@ -52,13 +52,13 @@
                   "entity": "sensor.thermal_comfort_dew_point"
                 },
                 {
-                  "entity": "select.m5atom_dev_external_thermostat_application_wl1"
+                  "entity": "select.heating_ashp_wl1_thermostat_control_mode"
                 },
                 {
-                  "entity": "select.m5atom_dev_external_thermostat_application_wl2"
+                  "entity": "select.heating_ashp_wl2_thermostat_control_mode"
                 },
                 {
-                  "entity": "select.heating_ashp_external_thermostat_application_cooling"
+                  "entity": "select.heating_ashp_wired_controller_thermostat_mode"
                 }
               ]
             },

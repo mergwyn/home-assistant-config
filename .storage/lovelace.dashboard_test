@@ -30,7 +30,6 @@
                     "flow": "sensor.m5atom_dev_flow_temp_out",
                     "return": "sensor.m5atom_dev_flow_temp_return",
                     "volume": "sensor.m5atom_dev_flow_rate_sensor",
-                    "outdoor": "sensor.samsung_ashp_heat_pump_outdoor_temperature",
                     "dhw_target": "climate.m5atom_dev_hot_water",
                     "hc_flow": "sensor.m5atom_dev_flow_temp_out",
                     "energy_today": "sensor.ashp_daily_energy_consumed_clamp",
@@ -53,7 +52,8 @@
                     "cop_heating_today": "sensor.ashp_cop_daily_heating",
                     "cop_dhw_today": "sensor.ashp_cop_daily_dhw",
                     "hc2_pump": "sensor.ashp_rad_circuits_calling",
-                    "defrost": "binary_sensor.heating_ashp_defrost_status"
+                    "defrost": "binary_sensor.heating_ashp_defrost_status",
+                    "hc_return": "sensor.m5atom_dev_flow_temp_return"
                   },
                   "source_type": "air",
                   "power_sources": "auto",
@@ -302,252 +302,283 @@
               "layout": {},
               "cards": [
                 {
-                  "type": "custom:apexcharts-card",
-                  "header": {
-                    "show": true,
-                    "title": "Performance 1h",
-                    "show_states": true,
-                    "colorize_states": true
-                  },
-                  "graph_span": "1h",
-                  "apex_config": {
-                    "legend": {
-                      "show": false
-                    }
-                  },
-                  "yaxis": [
+                  "type": "vertical-stack",
+                  "cards": [
                     {
-                      "id": "temps",
-                      "min": "~0"
+                      "type": "custom:mushroom-chips-card",
+                      "alignment": "center",
+                      "chips": [
+                        {
+                          "type": "template",
+                          "content": "1h",
+                          "icon_color": "{{ 'primary' if is_state('input_select.ashp_chart_range','1h') else 'disabled' }}",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "input_select.select_option",
+                            "target": {
+                              "entity_id": "input_select.ashp_chart_range"
+                            },
+                            "data": {
+                              "option": "1h"
+                            }
+                          }
+                        },
+                        {
+                          "type": "template",
+                          "content": "6h",
+                          "icon_color": "{{ 'primary' if is_state('input_select.ashp_chart_range','6h') else 'disabled' }}",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "input_select.select_option",
+                            "target": {
+                              "entity_id": "input_select.ashp_chart_range"
+                            },
+                            "data": {
+                              "option": "6h"
+                            }
+                          }
+                        },
+                        {
+                          "type": "template",
+                          "content": "12h",
+                          "icon_color": "{{ 'primary' if is_state('input_select.ashp_chart_range','12h') else 'disabled' }}",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "input_select.select_option",
+                            "target": {
+                              "entity_id": "input_select.ashp_chart_range"
+                            },
+                            "data": {
+                              "option": "12h"
+                            }
+                          }
+                        },
+                        {
+                          "type": "template",
+                          "content": "24h",
+                          "icon_color": "{{ 'primary' if is_state('input_select.ashp_chart_range','24h') else 'disabled' }}",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "input_select.select_option",
+                            "target": {
+                              "entity_id": "input_select.ashp_chart_range"
+                            },
+                            "data": {
+                              "option": "24h"
+                            }
+                          }
+                        },
+                        {
+                          "type": "template",
+                          "content": "3d",
+                          "icon_color": "{{ 'primary' if is_state('input_select.ashp_chart_range','3d') else 'disabled' }}",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "input_select.select_option",
+                            "target": {
+                              "entity_id": "input_select.ashp_chart_range"
+                            },
+                            "data": {
+                              "option": "3d"
+                            }
+                          }
+                        },
+                        {
+                          "type": "template",
+                          "content": "7d",
+                          "icon_color": "{{ 'primary' if is_state('input_select.ashp_chart_range','7d') else 'disabled' }}",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "input_select.select_option",
+                            "target": {
+                              "entity_id": "input_select.ashp_chart_range"
+                            },
+                            "data": {
+                              "option": "7d"
+                            }
+                          }
+                        }
+                      ]
                     },
                     {
-                      "id": "W",
-                      "min": "~0",
-                      "max": "~50",
-                      "opposite": true
-                    },
-                    {
-                      "id": "cop",
-                      "max": 8,
-                      "min": 0
-                    },
-                    {
-                      "id": "binary",
-                      "max": 1,
-                      "show": false
-                    }
-                  ],
-                  "series": [
-                    {
-                      "entity": "sensor.m5atom_dev_flow_temp_out",
-                      "stroke_width": 2,
-                      "curve": "smooth",
-                      "name": "Flow",
-                      "yaxis_id": "temps"
-                    },
-                    {
-                      "entity": "sensor.m5atom_dev_flow_temp_return",
-                      "stroke_width": 2,
-                      "curve": "smooth",
-                      "name": "Return",
-                      "yaxis_id": "temps"
-                    },
-                    {
-                      "entity": "sensor.m5atom_dev_flow_temp_wl_target",
-                      "stroke_width": 2,
-                      "stroke_dash": 2,
-                      "curve": "smooth",
-                      "name": "Target",
-                      "yaxis_id": "temps",
-                      "show": {
-                        "legend_value": false
+                      "type": "custom:config-template-card",
+                      "entities": [
+                        "input_select.ashp_chart_range"
+                      ],
+                      "variables": [
+                        "states['input_select.ashp_chart_range'].state",
+                        "({'1h':'1m','6h':'5m','12h':'10m','24h':'15m','3d':'1h','7d':'1h'})[states['input_select.ashp_chart_range'].state]"
+                      ],
+                      "card": {
+                        "type": "custom:apexcharts-card",
+                        "graph_span": "${vars[0]}",
+                        "update_interval": "30s",
+                        "header": {
+                          "show": true,
+                          "title": "${'Performance ' + vars[0]}",
+                          "show_states": true,
+                          "colorize_states": true
+                        },
+                        "apex_config": {
+                          "legend": {
+                            "show": false
+                          },
+                          "tooltip": {
+                            "shared": true,
+                            "enabledOnSeries": [
+                              0,
+                              1,
+                              2,
+                              3,
+                              4,
+                              5,
+                              8
+                            ],
+                            "x": {
+                              "format": "dd MMM HH:mm"
+                            }
+                          }
+                        },
+                        "all_series_config": {
+                          "stroke_width": 2,
+                          "curve": "smooth",
+                          "group_by": {
+                            "func": "avg",
+                            "duration": "${vars[1]}"
+                          }
+                        },
+                        "yaxis": [
+                          {
+                            "id": "temps",
+                            "min": "~0",
+                            "decimals": 0,
+                            "apex_config": {
+                              "title": {
+                                "text": "°C"
+                              }
+                            }
+                          },
+                          {
+                            "id": "W",
+                            "min": "~0",
+                            "max": "~50",
+                            "opposite": true,
+                            "decimals": 0,
+                            "apex_config": {
+                              "title": {
+                                "text": "Power"
+                              }
+                            }
+                          },
+                          {
+                            "id": "cop",
+                            "min": 0,
+                            "max": 8,
+                            "show": false
+                          },
+                          {
+                            "id": "binary",
+                            "min": 0,
+                            "max": 1,
+                            "show": false
+                          }
+                        ],
+                        "series": [
+                          {
+                            "entity": "sensor.m5atom_dev_flow_temp_out",
+                            "name": "Flow",
+                            "color": "#e53935",
+                            "yaxis_id": "temps"
+                          },
+                          {
+                            "entity": "sensor.m5atom_dev_flow_temp_return",
+                            "name": "Return",
+                            "color": "#1e88e5",
+                            "yaxis_id": "temps"
+                          },
+                          {
+                            "entity": "sensor.old_heating_samsung_ashp_water_law_flow_temp",
+                            "name": "Target",
+                            "color": "#ef9a9a",
+                            "stroke_dash": 2,
+                            "yaxis_id": "temps",
+                            "show": {
+                              "legend_value": false
+                            }
+                          },
+                          {
+                            "entity": "sensor.m5atom_dev_outdoor_temperature",
+                            "name": "Outside",
+                            "color": "#9e9e9e",
+                            "yaxis_id": "temps",
+                            "show": {
+                              "extremas": true
+                            }
+                          },
+                          {
+                            "entity": "sensor.ashp_power_consumed_last_minute_clamp",
+                            "name": "Electric",
+                            "color": "#fdd835",
+                            "type": "area",
+                            "curve": "stepline",
+                            "opacity": 0.2,
+                            "yaxis_id": "W"
+                          },
+                          {
+                            "entity": "sensor.m5atom_dev_last_minute_heat_generated",
+                            "name": "Heat",
+                            "color": "#26a69a",
+                            "type": "area",
+                            "curve": "stepline",
+                            "opacity": 0.2,
+                            "yaxis_id": "W"
+                          },
+                          {
+                            "entity": "sensor.heating_ashp_hot_water_status",
+                            "name": "DHW",
+                            "color": "purple",
+                            "type": "area",
+                            "curve": "stepline",
+                            "opacity": 0.2,
+                            "stroke_width": 0,
+                            "yaxis_id": "binary",
+                            "group_by": {
+                              "func": "max",
+                              "duration": "${vars[1]}"
+                            },
+                            "show": {
+                              "legend_value": false,
+                              "in_header": false
+                            }
+                          },
+                          {
+                            "entity": "binary_sensor.ashp_space_heating_active",
+                            "name": "Zone",
+                            "color": "orange",
+                            "type": "area",
+                            "curve": "stepline",
+                            "opacity": 0.2,
+                            "stroke_width": 0,
+                            "yaxis_id": "binary",
+                            "group_by": {
+                              "func": "max",
+                              "duration": "${vars[1]}"
+                            },
+                            "show": {
+                              "legend_value": false,
+                              "in_header": false
+                            }
+                          },
+                          {
+                            "entity": "sensor.cop_last_min",
+                            "name": "COP",
+                            "color": "#2e7d32",
+                            "yaxis_id": "cop"
+                          }
+                        ]
                       }
-                    },
-                    {
-                      "entity": "sensor.m5atom_dev_outdoor_temperature",
-                      "stroke_width": 2,
-                      "curve": "smooth",
-                      "name": "Outside",
-                      "yaxis_id": "temps"
-                    },
-                    {
-                      "entity": "sensor.ashp_power_consumed_last_minute_clamp",
-                      "stroke_width": 2,
-                      "curve": "stepline",
-                      "opacity": 0.2,
-                      "type": "area",
-                      "name": "Electric",
-                      "yaxis_id": "W"
-                    },
-                    {
-                      "entity": "sensor.m5atom_dev_last_minute_heat_generated",
-                      "stroke_width": 2,
-                      "type": "area",
-                      "curve": "stepline",
-                      "name": "Heat",
-                      "opacity": 0.2,
-                      "yaxis_id": "W"
-                    },
-                    {
-                      "entity": "sensor.heating_ashp_hot_water_status",
-                      "name": "DWH",
-                      "opacity": 0.2,
-                      "stroke_width": 0,
-                      "type": "area",
-                      "color": "purple",
-                      "curve": "stepline",
-                      "yaxis_id": "binary",
-                      "show": {
-                        "legend_value": false,
-                        "in_header": false
-                      }
-                    },
-                    {
-                      "entity": "sensor.m5atom_dev_zone_heating_status",
-                      "name": "Zone",
-                      "opacity": 0.2,
-                      "color": "orange",
-                      "stroke_width": 0,
-                      "type": "area",
-                      "curve": "stepline",
-                      "yaxis_id": "binary",
-                      "show": {
-                        "legend_value": false,
-                        "in_header": false
-                      }
-                    },
-                    {
-                      "entity": "sensor.cop_last_min",
-                      "stroke_width": 2,
-                      "curve": "stepline",
-                      "name": "Instant COP",
-                      "yaxis_id": "cop"
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "custom:apexcharts-card",
-              "header": {
-                "show": true,
-                "title": "Performance 6h",
-                "show_states": false,
-                "colorize_states": true
-              },
-              "graph_span": "6h",
-              "apex_config": {
-                "legend": {
-                  "show": false
-                }
-              },
-              "yaxis": [
-                {
-                  "id": "temps",
-                  "min": "~0"
-                },
-                {
-                  "id": "W",
-                  "min": "~0",
-                  "max": "~50",
-                  "opposite": true
-                },
-                {
-                  "id": "cop",
-                  "max": 8,
-                  "min": 0
-                },
-                {
-                  "id": "binary",
-                  "max": 1,
-                  "show": false
-                }
-              ],
-              "series": [
-                {
-                  "entity": "sensor.m5atom_dev_flow_temp_out",
-                  "stroke_width": 2,
-                  "curve": "smooth",
-                  "name": "Flow",
-                  "yaxis_id": "temps"
-                },
-                {
-                  "entity": "sensor.m5atom_dev_flow_temp_return",
-                  "stroke_width": 2,
-                  "curve": "smooth",
-                  "name": "Return",
-                  "yaxis_id": "temps"
-                },
-                {
-                  "entity": "sensor.m5atom_dev_flow_temp_wl_target",
-                  "stroke_width": 2,
-                  "stroke_dash": 2,
-                  "curve": "smooth",
-                  "name": "Target",
-                  "yaxis_id": "temps",
-                  "show": {
-                    "legend_value": false
-                  }
-                },
-                {
-                  "entity": "sensor.m5atom_dev_outdoor_temperature",
-                  "stroke_width": 2,
-                  "curve": "smooth",
-                  "name": "Outside",
-                  "yaxis_id": "temps"
-                },
-                {
-                  "entity": "sensor.ashp_power_consumed_last_minute_clamp",
-                  "stroke_width": 2,
-                  "curve": "stepline",
-                  "opacity": 0.2,
-                  "type": "area",
-                  "name": "Electric",
-                  "yaxis_id": "W"
-                },
-                {
-                  "entity": "sensor.m5atom_dev_last_minute_heat_generated",
-                  "stroke_width": 2,
-                  "type": "area",
-                  "curve": "stepline",
-                  "name": "Heat",
-                  "opacity": 0.2,
-                  "yaxis_id": "W"
-                },
-                {
-                  "entity": "sensor.heating_ashp_hot_water_status",
-                  "name": "DWH",
-                  "opacity": 0.2,
-                  "stroke_width": 0,
-                  "type": "area",
-                  "color": "purple",
-                  "curve": "stepline",
-                  "yaxis_id": "binary",
-                  "show": {
-                    "legend_value": false,
-                    "in_header": false
-                  }
-                },
-                {
-                  "entity": "sensor.m5atom_dev_zone_heating_status",
-                  "name": "Zone",
-                  "opacity": 0.2,
-                  "color": "orange",
-                  "stroke_width": 0,
-                  "type": "area",
-                  "curve": "stepline",
-                  "yaxis_id": "binary",
-                  "show": {
-                    "legend_value": false,
-                    "in_header": false
-                  }
-                },
-                {
-                  "entity": "sensor.cop_last_min",
-                  "stroke_width": 2,
-                  "curve": "stepline",
-                  "name": "Instant COP",
-                  "yaxis_id": "cop"
                 }
               ]
             },

@@ -116,6 +116,9 @@
               "type": "history-graph",
               "entities": [
                 {
+                  "entity": "sensor.main_bedroom_temperature"
+                },
+                {
                   "entity": "sensor.family_room_external_temperature"
                 },
                 {
@@ -128,7 +131,7 @@
                   "entity": "sensor.hall_external_temperature"
                 },
                 {
-                  "entity": "sensor.main_bedroom_temperature"
+                  "entity": "sensor.roof_thermometer_1_temperature"
                 },
                 {
                   "entity": "sensor.met_office_sandhutton_temperature"

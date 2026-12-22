@@ -131,7 +131,17 @@
       },
       {
         "id": "3583c90f42ab4919815a6ae442817f5f",
-        "url": "/local/community/heatpump-hydraulic-card/heatpump-hydraulic-card.js?v=14255832570211",
+        "url": "/local/community/heatpump-hydraulic-card/heatpump-hydraulic-card.js?v=1425583257-v0.22.0",
+        "type": "module"
+      },
+      {
+        "id": "93f74ad55a154418a43282c6f8244710",
+        "url": "/local/community/config-template-card/config-template-card.js?v=172177543-2.4.0",
+        "type": "module"
+      },
+      {
+        "id": "f8d66eb2b3994fd490a3d9d4f4db6e89",
+        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375-v5.4.0",
         "type": "module"
       }
     ]
