@@ -123,15 +123,25 @@ template:
         state_class: measurement
         icon: mdi:chart-bar
         state: >
-          {{ states('sensor.m5atom_dev_cop_instant') | float(0) | round(2)
-             if is_state('sensor.ashp_cop_mode', 'dhw') else none }}
+          {% set w = states('sensor.ashp_last_min_power') | float(0) %}
+          {% set h = states('sensor.m5atom_dev_last_minute_heat_generated') | float(0) %}
+          {% if is_state('sensor.ashp_cop_mode', 'dhw') and w >= 100 %}
+            {{ [h / w, 8] | min | round(2) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
       - name: ASHP COP - Instant Heating
         unique_id: template_sensor_cop_instant_heating
         state_class: measurement
         icon: mdi:chart-bar
         state: >
-          {{ states('sensor.m5atom_dev_cop_instant') | float(0) | round(2)
-             if is_state('sensor.ashp_cop_mode', 'heating') else none }}
+          {% set w = states('sensor.ashp_last_min_power') | float(0) %}
+          {% set h = states('sensor.m5atom_dev_last_minute_heat_generated') | float(0) %}
+          {% if is_state('sensor.ashp_cop_mode', 'heating') and w >= 100 %}
+            {{ [h / w, 8] | min | round(2) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
 
       # Drift check: clamp daily kWh minus sum of integrated modes
       - name: ASHP Elec Integration Drift Daily
