@@ -29,4 +29,4 @@ www/
 heating_experiment.csv
 *maps.sh
 list-helpers.sh
-./heating_experiment.csv
+./heating_experiment.csv*
