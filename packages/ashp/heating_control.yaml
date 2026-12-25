@@ -275,7 +275,7 @@ automation:
     id: adjust_wl_offset
     description: ''
     variables:
-      up_offset: 3 # TODO convert this to a helper
+      up_offset: 2 # TODO convert this to a helper
       down_offset: 0
     triggers:
       - trigger: state
