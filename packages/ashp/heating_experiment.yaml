@@ -1,23 +1,11 @@
 ---
 # Heating experiment - Home Assistant package
 #
-# Install:
-#   1. Save as <config>/packages/heating_experiment.yaml
-#   2. In configuration.yaml add (if not already present):
-#        homeassistant:
-#          packages: !include_dir_named packages
-#   3. Entity names below are set for this installation:
-#        sensor.ashp_total_energy_consumed_adjusted   cumulative electricity in
-#        sensor.m5atom_dev_total_produced_energy      cumulative heat out
-#        sensor.m5atom_dev_outdoor_temperature        outdoor temperature
-#        octopus current_rate sensor                  import price (GBP per kWh)
-#   4. Settings > System > Check configuration, then restart.
-#
 # Use: change input_select.heating_experiment_mode just after midnight,
 # at the same time as you change the setting on the heat pump.
 #
 # Output: heating_experiment.csv in the config directory, one line per day:
-#   date, mode, elec_kwh, heat_kwh, heating_degree_days, mean_wl_offset, cost_gbp, mean_outdoor_c, max_flow_above_target (heating only, excl. DHW)
+#   date, mode, elec_kwh, heat_kwh, heating_degree_days, mean_wl_offset, cost_gbp, mean_outdoor_c, max_flow_above_target (heating only, excl. DHW), compressor_starts (incl. DHW), mean_downstairs_c, mean_bedroom_c
 # Daily COP = heat_kwh / elec_kwh
 # Electricity per degree day = elec_kwh / heating_degree_days
 
@@ -41,7 +29,8 @@ sensor:
       hours: 24
     sampling_size: 5000
 
-  # Rolling 24 h mean of the WL offset. At 00:05 it covers the previous day.
+  # Rolling 24 h mean of the WL offset. keep_last_sample stops it going
+  # unknown when the offset has not changed for a day.
   - platform: statistics
     name: "WL offset 24h mean"
     entity_id: number.m5atom_dev_water_law_offset
@@ -49,9 +38,9 @@ sensor:
     max_age:
       hours: 24
     sampling_size: 5000
+    keep_last_sample: true
 
-  # Rolling 24 h maximum of (flow temp - WL target). At 00:05 it covers the
-  # previous day. Shows how far the flow creeps above the water law target.
+  # Rolling 24 h maximum of (flow temp - WL target).
   - platform: statistics
     name: "Experiment flow minus WL target 24h max"
     entity_id: sensor.experiment_flow_minus_wl_target
@@ -59,6 +48,34 @@ sensor:
     max_age:
       hours: 24
     sampling_size: 5000
+
+  # Time-weighted 24 h room means.
+  - platform: statistics
+    name: "Experiment downstairs temp 24h mean"
+    entity_id: sensor.experiment_downstairs_temp
+    state_characteristic: average_linear
+    max_age:
+      hours: 24
+    sampling_size: 5000
+    keep_last_sample: true
+
+  - platform: statistics
+    name: "Experiment bedroom temp 24h mean"
+    entity_id: sensor.main_bedroom_temperature
+    state_characteristic: average_linear
+    max_age:
+      hours: 24
+    sampling_size: 5000
+    keep_last_sample: true
+
+  # Compressor starts during the previous calendar day.
+  - platform: history_stats
+    name: "Experiment compressor starts yesterday"
+    entity_id: binary_sensor.experiment_compressor_running
+    state: "on"
+    type: count
+    start: "{{ today_at() - timedelta(days=1) }}"
+    end: "{{ today_at() }}"
 
 utility_meter:
   experiment_ashp_elec_daily:
@@ -71,14 +88,34 @@ utility_meter:
     source: sensor.experiment_ashp_cost_total
     cycle: daily
 
-# Running cost: each time the ASHP energy sensor increases, add
-# (increase in kWh) x (current import rate). Accumulates from first load.
-# Assumes the rate sensor reports GBP per kWh. If it reports pence,
-# divide the rate by 100 below.
 template:
+  - binary_sensor:
+      - name: "Experiment compressor running"
+        unique_id: experiment_compressor_running
+        availability: "{{ is_number(states('sensor.compressor_frequency')) }}"
+        state: "{{ states('sensor.compressor_frequency') | float > 0 }}"
+
+  - sensor:
+      - name: "Experiment downstairs temp"
+        unique_id: experiment_downstairs_temp
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: >
+          {{ ['sensor.hall_external_temperature',
+              'sensor.living_room_external_temperature',
+              'sensor.family_room_external_temperature',
+              'sensor.office_external_temperature']
+             | map('states') | select('is_number') | list | count > 0 }}
+        state: >
+          {{ ['sensor.hall_external_temperature',
+              'sensor.living_room_external_temperature',
+              'sensor.family_room_external_temperature',
+              'sensor.office_external_temperature']
+             | map('states') | select('is_number') | map('float')
+             | average | round(2) }}
+
   # Flow temp minus WL target, only while space heating is active and DHW
-  # is not active (the WL target does not apply during DHW). Unavailable
-  # otherwise, so the 24 h max statistics sensor ignores those periods.
+  # is not active.
   - sensor:
       - name: "Experiment flow minus WL target"
         unique_id: experiment_flow_minus_wl_target
@@ -93,6 +130,7 @@ template:
           {{ (states('sensor.m5atom_dev_flow_temp_out') | float
               - states('sensor.m5atom_dev_flow_temp_wl_target') | float) | round(2) }}
 
+  # Running cost: increase in kWh x current import rate (GBP per kWh).
   - trigger:
       - platform: state
         entity_id: sensor.ashp_total_energy_consumed_adjusted
@@ -113,8 +151,6 @@ template:
             {{ (prev + (new - old) * rate) | round(4) }}
           {% endif %}
 
-# Appends one line to the CSV file. Replaces the old notify.file approach,
-# which is no longer configurable from YAML in current HA versions.
 shell_command:
   heating_log_append: >-
     sh -c "echo '{{ line }}' >> /config/heating_experiment.csv"
@@ -138,5 +174,9 @@ automation:
               states('sensor.wl_offset_24h_mean'),
               (state_attr('sensor.experiment_ashp_cost_daily', 'last_period') | float(0)) | round(3),
               (states('sensor.outdoor_temp_24h_mean') | float(0)) | round(2),
-              (states('sensor.experiment_flow_minus_wl_target_24h_max') | float | round(2)) if is_number(states('sensor.experiment_flow_minus_wl_target_24h_max')) else ''
+              (states('sensor.experiment_flow_minus_wl_target_24h_max') | float | round(2)) if is_number(states('sensor.experiment_flow_minus_wl_target_24h_max')) else '',
+              states('sensor.experiment_compressor_starts_yesterday') if is_number(states('sensor.experiment_compressor_starts_yesterday')) else '',
+              (states('sensor.experiment_downstairs_temp_24h_mean') | float | round(2)) if is_number(states('sensor.experiment_downstairs_temp_24h_mean')) else '',
+              (states('sensor.experiment_bedroom_temp_24h_mean') | float | round(2)) if is_number(states('sensor.experiment_bedroom_temp_24h_mean')) else ''
             ] | join(',') }}
+
